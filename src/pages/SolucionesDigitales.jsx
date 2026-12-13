@@ -82,7 +82,7 @@ const POCKET = {
 // Productos propios de ALENIA (reemplaza los "casos de éxito" y las métricas del sitio publicado).
 const TRABAJOS = [
   {
-    title: 'Play Padel',
+    title: 'Match Padel',
     description: 'Plataforma para jugadores y clubes de pádel: duplas, desafíos, torneos, ranking y reservas.',
     href: '/play-padel',
     Icon: Trophy,

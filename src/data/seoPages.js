@@ -16,11 +16,17 @@ export const SITE = {
   email: 'alenia.online@gmail.com',
   whatsapp: '+54 9 351 687-5178',
   whatsappUrl: 'https://wa.me/5493516875178',
-  city: 'Córdoba',
+  city: 'Ciudad Autónoma de Buenos Aires',
   country: 'AR',
+  // Igual que el perfil de Google Maps (NAP: nombre, dirección y teléfono idénticos en todos lados).
+  streetAddress: 'Gorriti 5134',
+  postalCode: 'C1414BJT',
+  neighborhood: 'Palermo',
+  geo: { latitude: -34.588503, longitude: -58.4326495 },
+  mapsUrl: 'https://maps.google.com/?cid=4490190848194270970',
   logo: 'https://aleniahub.com/images/logos-alenia/lockup-full.png?v=3',
   description:
-    'ALENIA es una empresa argentina de Córdoba que desarrolla soluciones de automatización a medida con hardware, software e IA para negocios físicos. Desarrolló el sistema de LaIA, una lavandería 24 h sin personal en Palermo.',
+    'ALENIA es una empresa argentina, con oficina en Palermo (Buenos Aires), que desarrolla soluciones de automatización a medida con hardware, software e IA para negocios físicos. Desarrolló el sistema de LaIA, una lavandería 24 h sin personal en Palermo.',
   sameAs: [
     'https://www.instagram.com/alen.ia_/',
     'https://www.linkedin.com/company/alen-ia/',
@@ -99,7 +105,7 @@ const HOME_FAQ = [
   HOME_TOTEM_FAQ,
   {
     q: '¿Dónde está ALENIA y cómo los contacto?',
-    a: `Estamos en Córdoba, Argentina. Escribinos por WhatsApp al ${SITE.whatsapp} o a ${SITE.email}.`,
+    a: `Estamos en ${SITE.streetAddress}, ${SITE.neighborhood}, Buenos Aires, y trabajamos con negocios de todo el país. Escribinos por WhatsApp al ${SITE.whatsapp} o a ${SITE.email}.`,
   },
 ]
 
@@ -118,7 +124,7 @@ export const SEO_PAGES = [
     path: '/',
     title: 'ALENIA | Automatización a medida con hardware, software e IA',
     description:
-      'ALENIA desarrolla soluciones de automatización a medida con hardware, software e IA. Traenos el desafío y lo automatizamos. Apps y webs a medida. Córdoba, Argentina.',
+      'ALENIA desarrolla soluciones de automatización a medida con hardware, software e IA. Traenos el desafío y lo automatizamos. Apps y webs a medida. Palermo, Buenos Aires.',
     h1: 'Automatizamos tu negocio completo: hardware, software e IA',
     summary:
       'Desarrollamos soluciones con inteligencia: hardware, software e IA a medida de cada negocio. Traenos el desafío y lo automatizamos. Un caso real: LaIA, una lavandería que funciona sola las 24 horas.',
@@ -197,7 +203,7 @@ export const SEO_PAGES = [
     path: '/soluciones/digitales',
     title: 'Apps y webs a medida | ALENIA',
     description:
-      'Webs interactivas que convierten, apps iOS y Android a medida y portales para clientes y equipos. Llave en mano, desde Córdoba, Argentina.',
+      'Webs interactivas que convierten, apps iOS y Android a medida y portales para clientes y equipos. Llave en mano, desde Buenos Aires para todo el país.',
     h1: 'Apps y webs a medida',
     summary:
       'Hacemos webs que convierten visitas en consultas, apps iOS y Android para comercios y empresas, y portales para clientes y equipos. Llave en mano: diseño, desarrollo y puesta en marcha.',
@@ -215,7 +221,7 @@ export const SEO_PAGES = [
     points: ['Kontrol Pro', 'LiveVote', 'StageLab', 'Match Padel', 'i-Streem', 'E-pix'],
     links: [
       ['/kontrol-plus', 'Kontrol+'],
-      ['/play-padel', 'Play Padel'],
+      ['/play-padel', 'Match Padel'],
       ['/apps/i-streem', 'i-Streem'],
     ],
   },
@@ -242,10 +248,10 @@ export const SEO_PAGES = [
   },
   {
     path: '/play-padel',
-    title: 'Play Padel | Armá partidos y llená tu club | ALENIA',
+    title: 'Match Padel | Armá partidos y llená tu club | ALENIA',
     description:
-      'Play Padel: formá tu dupla, desafiá a otras de tu nivel, gestioná las reservas de tu club y fidelizá a tus socios. Torneos, ranking y muro social.',
-    h1: 'Play Padel: armá partidos y llená tu club',
+      'Match Padel: formá tu dupla, desafiá a otras de tu nivel, gestioná las reservas de tu club y fidelizá a tus socios. Torneos, ranking y muro social.',
+    h1: 'Match Padel: armá partidos y llená tu club',
     summary:
       'App de ALENIA para jugadores y clubes de pádel: formar dupla, desafiar a otras de tu nivel, reservar canchas, torneos y ranking.',
     points: ['Duplas y desafíos por nivel', 'Reservas del club', 'Torneos y ranking'],
@@ -271,7 +277,7 @@ export const SEO_PAGES = [
   {
     path: '/contacto',
     title: 'Contacto | ALENIA',
-    description: `Contactá a ALENIA por WhatsApp (${SITE.whatsapp}) o por mail. Automatización a medida, apps y webs. Córdoba, Argentina.`,
+    description: `Contactá a ALENIA por WhatsApp (${SITE.whatsapp}) o por mail. Automatización a medida, apps y webs. Palermo, Buenos Aires.`,
     h1: 'Hablemos de tu proyecto',
     summary: `Escribinos por WhatsApp al ${SITE.whatsapp} o a ${SITE.email}. Contanos qué querés automatizar.`,
   },
