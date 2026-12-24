@@ -126,6 +126,20 @@ export const productos = [
     plataformas: ['Web instalable'],
   },
   {
+    id: 'livevote',
+    nombre: 'LiveVote',
+    pitch: 'El público vota desde el celular y se ve en pantalla.',
+    descripcion:
+      'Votación en vivo para eventos: se escanea un QR, sin descargas ni registro, y los resultados se mueven en tiempo real.',
+    categoria: 'Eventos y shows',
+    estado: 'disponible',
+    // Demo pública: https://interglock.lovable.app. Con url: null el botón es igual al de los demás productos.
+    url: null,
+    color: '#ec4899',
+    icono: 'Vote',
+    plataformas: ['Web', 'Pantalla LED'],
+  },
+  {
     id: 'trivia-en-vivo',
     nombre: 'Trivia en vivo',
     pitch: 'Armá tu propia trivia y jugala en pantalla grande.',

@@ -33,6 +33,7 @@ import { OG_IMAGE, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '../config/brand';
 // 2026-11-26: catálogo unificado. /desarrollos-ia se sumó acá (estantes "Más productos" y "Hecho a medida",
 // datos en src/data/catalogo.js). Encabezado más bajo, el caso LaIA va después del catálogo,
 // captura real de Kontrol Pro y link a la web de E-pix.
+// 2026-12-24: LiveVote pasó de las destacadas a "Más productos" (src/data/catalogo.js): se sigue ofreciendo, con menos protagonismo.
 
 const CANONICAL_URL = 'https://aleniahub.com/apps';
 
@@ -146,32 +147,6 @@ const apps = [
       ],
       planNote: 'Prueba gratis de 7 días, sin tarjeta. Setup único de ARS $50.000 con la instalación asistida y el onboarding incluidos.',
     },
-  },
-  {
-    id: 'livevote',
-    name: 'LiveVote',
-    tagline: 'El público vota desde el celular. La pantalla lo muestra en vivo.',
-    description:
-      'Votación en vivo para eventos: el público escanea un QR y vota desde el celular, sin descargas ni registro. Los resultados se mueven en la pantalla LED en tiempo real.',
-    category: 'Eventos · En vivo',
-    filters: ['eventos'],
-    status: 'En producción',
-    platforms: ['Web', 'Pantalla LED'],
-    highlights: ['Voto con QR', 'Sin descargas ni registro', 'Resultados en tiempo real', 'Barra de tiempo', 'Ganador con confeti', 'Salida 1920×1080 para OBS y Resolume'],
-    audience: ['Boliches', 'Shows', 'Eventos de marca'],
-    logoIcon: 'Vote',
-    screenshot: '/images/livevote/pantalla-led.webp',
-    gallery: ['/images/livevote/pantalla-led.webp', '/images/livevote/panel-admin.webp'],
-    companionImage: '/images/livevote/voto-celular.webp',
-    mockupType: 'desktop',
-    // En la barra del navegador se muestra el nombre de la app; el enlace real sigue en appUrl.
-    mockupUrl: 'LiveVote',
-    appUrl: 'https://interglock.lovable.app',
-    useModal: false,
-    ctaLabel: 'Probar LiveVote',
-    accentColor: '#ec4899',
-    accentColorSoft: '#8b5cf6',
-    featured: true,
   },
   {
     id: 'stagelab',
@@ -703,7 +678,7 @@ export default function Apps() {
         <title>Apps y desarrollos de ALENIA</title>
         <meta
           name="description"
-          content="Las apps de ALENIA (Kontrol Pro, Match Padel, LiveVote, StageLab, i-Streem, E-pix y más) y los desarrollos a medida que hicimos para clientes de distintos rubros."
+          content="Las apps de ALENIA (Kontrol Pro, Match Padel, StageLab, i-Streem, E-pix y más) y los desarrollos a medida que hicimos para clientes de distintos rubros."
         />
         <link rel="canonical" href={CANONICAL_URL} />
         <meta property="og:type" content="website" />
@@ -711,7 +686,7 @@ export default function Apps() {
         <meta property="og:title" content="Apps y desarrollos de ALENIA" />
         <meta
           property="og:description"
-          content="Kontrol Pro, LiveVote, StageLab, Match Padel, i-Streem y E-pix: nuestras apps en producción."
+          content="Kontrol Pro, StageLab, Match Padel, i-Streem y E-pix: nuestras apps en producción."
         />
         <meta property="og:image" content={OG_IMAGE} />
         <meta property="og:image:alt" content="ALENIA - Apps de la startup" />
@@ -722,7 +697,7 @@ export default function Apps() {
         <meta property="twitter:title" content="Apps y desarrollos de ALENIA" />
         <meta
           property="twitter:description"
-          content="Kontrol Pro, LiveVote, StageLab, Match Padel, i-Streem y E-pix: productos digitales reales."
+          content="Kontrol Pro, StageLab, Match Padel, i-Streem y E-pix: productos digitales reales."
         />
         <meta property="twitter:image" content={OG_IMAGE} />
       </Helmet>
