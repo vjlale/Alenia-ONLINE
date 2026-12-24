@@ -33,7 +33,8 @@ const abs = (p) => (p.startsWith('http') ? p : `${SITE.url}${p === '/' ? '/' : p
 const ORG_ID = `${SITE.url}/#organizacion`
 
 const organization = {
-  '@type': 'Organization',
+  // Organization + ProfessionalService (un tipo de LocalBusiness): así Google une la web con el perfil de Maps.
+  '@type': ['Organization', 'ProfessionalService'],
   '@id': ORG_ID,
   name: SITE.name,
   alternateName: SITE.legalName,
@@ -42,7 +43,17 @@ const organization = {
   description: SITE.description,
   email: SITE.email,
   telephone: SITE.whatsapp,
-  address: { '@type': 'PostalAddress', addressLocality: SITE.city, addressCountry: SITE.country },
+  image: SITE.logo,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: SITE.streetAddress,
+    postalCode: SITE.postalCode,
+    addressLocality: SITE.city,
+    addressRegion: SITE.city,
+    addressCountry: SITE.country,
+  },
+  geo: { '@type': 'GeoCoordinates', ...SITE.geo },
+  hasMap: SITE.mapsUrl,
   areaServed: 'AR',
   knowsAbout: [
     'Automatización a medida',
@@ -59,7 +70,7 @@ const organization = {
     telephone: SITE.whatsapp,
     availableLanguage: ['es'],
   },
-  sameAs: SITE.sameAs,
+  sameAs: [...SITE.sameAs, SITE.mapsUrl],
 }
 
 const website = {

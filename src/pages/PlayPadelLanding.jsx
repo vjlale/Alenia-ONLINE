@@ -62,21 +62,21 @@ const PlayPadelLanding = () => {
   return (
     <>
       <Helmet>
-        <title>Play Padel | Armá partidos y llená tu club | Desarrollado por ALENIA</title>
+        <title>Match Padel | Armá partidos y llená tu club | Desarrollado por ALENIA</title>
         <link rel="canonical" href="https://aleniahub.com/play-padel" />
-        <meta name="description" content="Conocé Play Padel: formá tu dupla, desafiá a otras de tu nivel, gestioná las reservas de tu club y fidelizá a tus socios. Torneos, ranking, muro social y más." />
+        <meta name="description" content="Conocé Match Padel: formá tu dupla, desafiá a otras de tu nivel, gestioná las reservas de tu club y fidelizá a tus socios. Torneos, ranking, muro social y más." />
 
         {/* Open Graph */}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="ALENIA" />
         <meta property="og:url" content="https://aleniahub.com/play-padel" />
-        <meta property="og:title" content="Play Padel | Armá partidos y llená tu club" />
+        <meta property="og:title" content="Match Padel | Armá partidos y llená tu club" />
         <meta property="og:description" content="Formá tu dupla, desafiá a otras de tu nivel, gestioná las reservas de tu club y fidelizá a tus socios." />
         <meta property="og:image" content="https://aleniahub.com/images/playpadel/650d36c51e390141790f6967b34abe4d8959e5465ed8a3b653d7114402f60ac0.png" />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Play Padel | Armá partidos y llená tu club" />
+        <meta name="twitter:title" content="Match Padel | Armá partidos y llená tu club" />
         <meta name="twitter:description" content="Formá tu dupla, desafiá a otras de tu nivel y gestioná tu club desde una sola app de pádel." />
 
         {/* Preload de fuentes */}
@@ -111,7 +111,7 @@ const PlayPadelLanding = () => {
             <div className="pp-logo-container">
               <img
                 src="/images/playpadel/650d36c51e390141790f6967b34abe4d8959e5465ed8a3b653d7114402f60ac0.png"
-                alt="Logo de Play Padel"
+                alt="Logo de Match Padel"
               />
             </div>
 
@@ -290,7 +290,7 @@ const PlayPadelLanding = () => {
                 'Actividad a tu medida'
               ]}
               imageSrc="/images/playpadel/home1.png"
-              imageAlt="Pantalla de inicio y muro social de Play Padel"
+              imageAlt="Pantalla de inicio y muro social de Match Padel"
             />
 
             <ScreenShowcase
@@ -489,9 +489,9 @@ const PlayPadelLanding = () => {
         <section id="contacto" className="pp-cta-section">
           <div className="pp-container">
             <div className="pp-cta-content">
-              <h2 className="pp-cta-title">¿Querés probar Play Padel en tu club?</h2>
+              <h2 className="pp-cta-title">¿Querés probar Match Padel en tu club?</h2>
               <p className="pp-cta-description">
-                Sumate a Play Padel y descubrí una nueva forma de jugar, competir y gestionar tu club de pádel.
+                Sumate a Match Padel y descubrí una nueva forma de jugar, competir y gestionar tu club de pádel.
               </p>
 
               <div className="pp-hero-buttons">
