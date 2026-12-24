@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ToolPage from './ToolPage';
 import { motion } from 'framer-motion';
 import { Calculator, TrendingUp, DollarSign, ChevronsUp, ChevronsDown, Info } from 'lucide-react';
 
@@ -45,14 +46,15 @@ export default function ROICalculator() {
   };
 
   return (
+    <ToolPage path="/apps/calculadora-roi">
     <div className="bg-slate-900/50 rounded-2xl p-6 sm:p-8 border border-blue-800/50 shadow-2xl shadow-blue-500/10">
       <div className="flex items-center gap-4 mb-4 sm:mb-6">
         <div className="bg-blue-900/50 p-3 rounded-full border border-blue-700">
           <Calculator className="w-8 h-8 text-blue-400" />
         </div>
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">Calculadora de ROI</h2>
-          <p className="text-blue-300 text-sm sm:text-base">Estimá el retorno de tu inversión.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white">Calculadora de ROI</h1>
+          <p className="text-blue-300 text-sm sm:text-base">Estimá el retorno de tu inversión (ROI, por sus siglas en inglés).</p>
         </div>
       </div>
 
@@ -60,13 +62,14 @@ export default function ROICalculator() {
         {/* Input Section */}
         <div className="space-y-6 bg-slate-800/40 p-4 sm:p-6 rounded-lg border border-slate-700">
           <div>
-            <label className="block text-sm font-medium text-blue-300 mb-2">
+            <label htmlFor="roi-inversion" className="block text-sm font-medium text-blue-300 mb-2">
               Inversión Total (ARS)
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-blue-400/70" />
               <input
                 type="number"
+                id="roi-inversion"
                 value={investment}
                 onChange={(e) => setInvestment(e.target.value)}
                 placeholder="Ej: 50000"
@@ -75,13 +78,14 @@ export default function ROICalculator() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-blue-300 mb-2">
+            <label htmlFor="roi-ingresos" className="block text-sm font-medium text-blue-300 mb-2">
               Ingresos Generados (ARS)
             </label>
             <div className="relative">
               <TrendingUp className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-blue-400/70" />
               <input
                 type="number"
+                id="roi-ingresos"
                 value={revenue}
                 onChange={(e) => setRevenue(e.target.value)}
                 placeholder="Ej: 120000"
@@ -145,5 +149,6 @@ export default function ROICalculator() {
         </p>
       </div>
     </div>
+    </ToolPage>
   );
 }

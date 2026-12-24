@@ -8,6 +8,7 @@ import AutomatizacionForm from './specific/AutomatizacionForm';
 
 // Servicio de EmailJS
 import emailJSService from '../../services/emailJSService';
+import analyticsService from '../../services/analyticsService';
 
 const ServiceFormModal = ({ isOpen, onClose, servicio, nivel = null, onSubmit }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -35,6 +36,7 @@ const ServiceFormModal = ({ isOpen, onClose, servicio, nivel = null, onSubmit })
       if (emailResult.success) {
         console.log('✅ Email enviado exitosamente');
         setIsSubmitted(true);
+        analyticsService.trackEvent('generate_lead', { form: servicio?.categoria || 'soluciones' });
         
         // Callback opcional
         if (onSubmit) onSubmit(submissionData);

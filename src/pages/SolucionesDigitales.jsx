@@ -29,7 +29,7 @@ const PAGE_PATH = '/soluciones/digitales';
 const SEO_TITLE = 'Soluciones digitales | Webs interactivas y apps a medida | ALENIA';
 const SEO_DESCRIPTION =
   'Webs interactivas y modernas orientadas a conversión, apps iOS/Android a medida para comercios y empresas, y portales para clientes y equipos, con acompañamiento llave en mano.';
-const OG_IMAGE_URL = `${SITE_URL}/images/soluciones/digitales-hero.png`;
+const OG_IMAGE_URL = `${SITE_URL}/images/soluciones/digitales-og.jpg`;
 
 const HERO = {
   badge: 'Soluciones digitales',
@@ -39,7 +39,7 @@ const HERO = {
   primaryCta: 'Pedir informe / diagnóstico',
   secondaryCta: 'Ver planes desarrollo web y apps',
   secondaryHref: '/soluciones/desarrollo-web',
-  imageSrc: '/images/soluciones/digitales-hero.png',
+  imageSrc: '/images/soluciones/digitales-hero.webp',
   imageAlt: 'Ilustración de experiencia web moderna y aplicación móvil para negocios',
 };
 
@@ -52,7 +52,7 @@ const WEB = {
     'Landing y multipágina con identidad de marca fuerte',
     'Formularios inteligentes e integración con WhatsApp y canales de venta',
   ],
-  imageSrc: '/images/soluciones/digitales-web.png',
+  imageSrc: '/images/soluciones/digitales-web.webp',
   imageAlt: 'Representación abstracta de interfaz web interactiva y fluida',
 };
 
@@ -70,7 +70,7 @@ const APPS = {
     { name: 'Retail', hint: 'catálogo, stock, promos' },
     { name: 'Servicios', hint: 'turnos, pagos, seguimiento' },
   ],
-  imageSrc: '/images/soluciones/digitales-app-comercio.png',
+  imageSrc: '/images/soluciones/digitales-app-comercio.webp',
   imageAlt: 'Teléfono móvil con app de comercio y notificaciones',
 };
 
@@ -82,7 +82,7 @@ const POCKET = {
 // Productos propios de ALENIA (reemplaza los "casos de éxito" y las métricas del sitio publicado).
 const TRABAJOS = [
   {
-    title: 'Play Padel',
+    title: 'Match Padel',
     description: 'Plataforma para jugadores y clubes de pádel: duplas, desafíos, torneos, ranking y reservas.',
     href: '/play-padel',
     Icon: Trophy,
@@ -401,7 +401,7 @@ export default function SolucionesDigitales() {
         <ScrollReveal className="mb-16">
           <div className="rounded-2xl overflow-hidden border border-white/10">
             <img
-              src="/images/soluciones/digitales-canales.png"
+              src="/images/soluciones/digitales-canales.webp"
               alt="Canales digitales e integraciones conectadas: mensajería, pagos y ventas online"
               className="w-full h-48 md:h-64 object-cover"
               loading="lazy"

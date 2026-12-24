@@ -16,11 +16,17 @@ export const SITE = {
   email: 'alenia.online@gmail.com',
   whatsapp: '+54 9 351 687-5178',
   whatsappUrl: 'https://wa.me/5493516875178',
-  city: 'Córdoba',
+  city: 'Ciudad Autónoma de Buenos Aires',
   country: 'AR',
+  // Igual que el perfil de Google Maps (NAP: nombre, dirección y teléfono idénticos en todos lados).
+  streetAddress: 'Gorriti 5134',
+  postalCode: 'C1414BJT',
+  neighborhood: 'Palermo',
+  geo: { latitude: -34.588503, longitude: -58.4326495 },
+  mapsUrl: 'https://maps.google.com/?cid=4490190848194270970',
   logo: 'https://aleniahub.com/images/logos-alenia/lockup-full.png?v=3',
   description:
-    'ALENIA es una empresa argentina de Córdoba que desarrolla soluciones de automatización a medida con hardware, software e IA para negocios físicos. Desarrolló el sistema de LaIA, una lavandería 24 h sin personal en Palermo.',
+    'ALENIA es una empresa argentina, con oficina en Palermo (Buenos Aires), que desarrolla soluciones de automatización a medida con hardware, software e IA para negocios físicos. Desarrolló el sistema de LaIA, una lavandería 24 h sin personal en Palermo.',
   sameAs: [
     'https://www.instagram.com/alen.ia_/',
     'https://www.linkedin.com/company/alen-ia/',
@@ -66,7 +72,7 @@ const HUB_FAQ = [
   },
 ]
 
-// Pregunta que se muestra en Inicio (lo visible de Inicio no se toca sin OK del usuario).
+// Pregunta que se muestra en Inicio.
 const HOME_TOTEM_FAQ = {
   q: '¿Qué diferencia hay entre un tótem de cobro y ALENIA HUB?',
   a: 'Un tótem cobra. ALENIA HUB diseña la solución completa para tu negocio: los equipos, el software y la IA que hagan falta para que funcione solo.',
@@ -99,7 +105,7 @@ const HOME_FAQ = [
   HOME_TOTEM_FAQ,
   {
     q: '¿Dónde está ALENIA y cómo los contacto?',
-    a: `Estamos en Córdoba, Argentina. Escribinos por WhatsApp al ${SITE.whatsapp} o a ${SITE.email}.`,
+    a: `Estamos en ${SITE.streetAddress}, ${SITE.neighborhood}, Buenos Aires, y trabajamos con negocios de todo el país. Escribinos por WhatsApp al ${SITE.whatsapp} o a ${SITE.email}.`,
   },
 ]
 
@@ -118,8 +124,8 @@ export const SEO_PAGES = [
     path: '/',
     title: 'ALENIA | Automatización a medida con hardware, software e IA',
     description:
-      'ALENIA desarrolla soluciones de automatización a medida con hardware, software e IA. Traenos el desafío y lo automatizamos. Apps y webs a medida. Córdoba, Argentina.',
-    h1: 'Automatizamos tu negocio completo: hardware, software e IA',
+      'ALENIA desarrolla soluciones de automatización a medida con hardware, software e IA. Traenos el desafío y lo automatizamos. Apps y webs a medida. Palermo, Buenos Aires.',
+    h1: 'Automatizamos tu negocio con hardware, software e IA',
     summary:
       'Desarrollamos soluciones con inteligencia: hardware, software e IA a medida de cada negocio. Traenos el desafío y lo automatizamos. Un caso real: LaIA, una lavandería que funciona sola las 24 horas.',
     points: [
@@ -197,7 +203,7 @@ export const SEO_PAGES = [
     path: '/soluciones/digitales',
     title: 'Apps y webs a medida | ALENIA',
     description:
-      'Webs interactivas que convierten, apps iOS y Android a medida y portales para clientes y equipos. Llave en mano, desde Córdoba, Argentina.',
+      'Webs interactivas que convierten, apps iOS y Android a medida y portales para clientes y equipos. Llave en mano, desde Buenos Aires para todo el país.',
     h1: 'Apps y webs a medida',
     summary:
       'Hacemos webs que convierten visitas en consultas, apps iOS y Android para comercios y empresas, y portales para clientes y equipos. Llave en mano: diseño, desarrollo y puesta en marcha.',
@@ -215,7 +221,7 @@ export const SEO_PAGES = [
     points: ['Kontrol Pro', 'StageLab', 'Match Padel', 'i-Streem', 'E-pix'],
     links: [
       ['/kontrol-plus', 'Kontrol+'],
-      ['/play-padel', 'Play Padel'],
+      ['/play-padel', 'Match Padel'],
       ['/apps/i-streem', 'i-Streem'],
     ],
   },
@@ -242,10 +248,10 @@ export const SEO_PAGES = [
   },
   {
     path: '/play-padel',
-    title: 'Play Padel | Armá partidos y llená tu club | ALENIA',
+    title: 'Match Padel | Armá partidos y llená tu club | ALENIA',
     description:
-      'Play Padel: formá tu dupla, desafiá a otras de tu nivel, gestioná las reservas de tu club y fidelizá a tus socios. Torneos, ranking y muro social.',
-    h1: 'Play Padel: armá partidos y llená tu club',
+      'Match Padel: formá tu dupla, desafiá a otras de tu nivel, gestioná las reservas de tu club y fidelizá a tus socios. Torneos, ranking y muro social.',
+    h1: 'Match Padel: armá partidos y llená tu club',
     summary:
       'App de ALENIA para jugadores y clubes de pádel: formar dupla, desafiar a otras de tu nivel, reservar canchas, torneos y ranking.',
     points: ['Duplas y desafíos por nivel', 'Reservas del club', 'Torneos y ranking'],
@@ -271,8 +277,44 @@ export const SEO_PAGES = [
   {
     path: '/contacto',
     title: 'Contacto | ALENIA',
-    description: `Contactá a ALENIA por WhatsApp (${SITE.whatsapp}) o por mail. Automatización a medida, apps y webs. Córdoba, Argentina.`,
+    description: `Contactá a ALENIA por WhatsApp (${SITE.whatsapp}) o por mail. Automatización a medida, apps y webs. Palermo, Buenos Aires.`,
     h1: 'Hablemos de tu proyecto',
     summary: `Escribinos por WhatsApp al ${SITE.whatsapp} o a ${SITE.email}. Contanos qué querés automatizar.`,
+  },
+  {
+    path: '/apps/calculadora-roi',
+    title: 'Calculadora de ROI gratis en pesos | ALENIA',
+    description:
+      'Calculá gratis el ROI (retorno de tu inversión): poné cuánto invertiste y cuánto generó, y mirá el porcentaje y la ganancia o pérdida en pesos.',
+    h1: 'Calculadora de ROI',
+    summary:
+      'Herramienta gratis para saber si una inversión rindió. Ingresás lo que invertiste y lo que generó, y te muestra el porcentaje de retorno y la ganancia o pérdida en pesos.',
+    links: [['/apps', 'Todas las apps']],
+  },
+  {
+    path: '/apps/simulador-automatizaciones',
+    title: 'Simulador de automatizaciones para negocios | ALENIA',
+    description:
+      'Mirá paso a paso cómo funciona un negocio automatizado: lavado con QR, compra en una vending y acceso al local sin llaves ni personal.',
+    h1: 'Simulador de Automatización',
+    summary:
+      'Elegí un ejemplo y mirá cada paso: un lavado que arranca solo con QR, una compra en una máquina vending o la entrada a un local sin llaves.',
+    links: [['/apps', 'Todas las apps'], ['/soluciones/hub', 'ALENIA HUB']],
+  },
+  {
+    path: '/apps/picshop',
+    title: 'PicShop AI Studio | Editor de imágenes con IA | ALENIA',
+    description: 'PicShop AI Studio es el editor de imágenes con inteligencia artificial de ALENIA. Se usa desde el navegador.',
+    h1: 'PicShop AI Studio',
+    summary: 'Editor de imágenes con inteligencia artificial de ALENIA, para usar desde el navegador.',
+    links: [['/apps', 'Todas las apps']],
+  },
+  {
+    path: '/politica-privacidad',
+    title: 'Política de privacidad | ALENIA',
+    description:
+      'Qué datos recibe ALENIA en aleniahub.com, para qué los usa, qué cookies hay y cómo pedir que se corrijan o borren.',
+    h1: 'Política de privacidad',
+    summary: 'Te contamos en simple qué datos recibimos en aleniahub.com, para qué los usamos y cómo pedirnos que los corrijamos o los borremos.',
   },
 ]

@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import { SEO_PAGES } from '../../data/seoPages';
+
+const SEO = SEO_PAGES.find((p) => p.path === '/apps/picshop');
 
 const PicShopEmbed = () => {
   const PICSHOOP_URL = 'https://picshop-1071804760043.us-central1.run.app';
@@ -14,8 +17,9 @@ const PicShopEmbed = () => {
   return (
     <>
       <Helmet>
-        <title>Redirigiendo a PicShop AI Studio | ALENIA</title>
-        <meta name="description" content="Redirigiendo al editor de imágenes con IA..." />
+        <title>{SEO.title}</title>
+        <meta name="description" content={SEO.description} />
+        <link rel="canonical" href="https://aleniahub.com/apps/picshop" />
       </Helmet>
 
       <main className="min-h-screen bg-gradient-to-br from-slate-900 via-alenia-dark to-slate-900 flex items-center justify-center">

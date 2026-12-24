@@ -122,7 +122,7 @@ export const soluciones = [
     niveles: {
       elemental: {
         nombre: 'ELEMENTAL',
-        precio: 'Desde $149',
+        precio: 'Desde USD 149',
         precioNumerico: 149,
         objetivo: 'Presencia digital básica y funcional',
         descripcion: 'Ideal para emprendedores que necesitan estar online rápidamente',
@@ -147,7 +147,7 @@ export const soluciones = [
       },
       moderado: {
         nombre: 'MODERADO',
-        precio: 'Desde $299',
+        precio: 'Desde USD 299',
         precioNumerico: 299,
         objetivo: 'Web profesional con funcionalidades avanzadas',
         descripcion: 'Para negocios que buscan convertir visitantes en clientes de forma efectiva',
@@ -175,7 +175,7 @@ export const soluciones = [
       },
       visionario: {
         nombre: 'VISIONARIO',
-        precio: 'Desde $649',
+        precio: 'Desde USD 649',
         precioNumerico: 649,
         objetivo: 'Ecosistema digital completo que escala tu negocio',
         descripcion: 'La solución definitiva para empresas que piensan en grande',
@@ -270,7 +270,7 @@ export const formularios = {
       { label: 'Empresa/Organización', name: 'empresa', type: 'text', required: true },
       { label: 'Describe tu visión del proyecto digital', name: 'vision', type: 'textarea', required: true },
       { label: '¿Qué sistemas actuales necesitas integrar?', name: 'integraciones', type: 'textarea', required: false, help: 'Ej: CRM, ERP, sistemas de facturación, etc.' },
-      { label: 'Presupuesto estimado para este proyecto', name: 'presupuesto', type: 'select', options: ['$1,299 - $3,000', '$3,000 - $5,000', '$5,000 - $10,000', 'Más de $10,000'], required: true }
+      { label: 'Presupuesto estimado para este proyecto', name: 'presupuesto', type: 'select', options: ['USD 1.299 a 3.000', 'USD 3.000 a 5.000', 'USD 5.000 a 10.000', 'Más de USD 10.000'], required: true }
     ],
     textoBoton: 'Solicitar Consulta Estratégica',
     agradecimiento: '¡Perfecto! Crearemos un ecosistema digital que transformará tu negocio.\nUn consultor senior de ALENIA te contactará en 24 horas para una sesión estratégica completa.'

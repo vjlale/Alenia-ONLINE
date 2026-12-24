@@ -1,4 +1,6 @@
-import { BRAND_LOGOS_ABSOLUTE } from '../config/brand'
+import { OG_IMAGE } from '../config/brand'
+import { SITE } from '../data/seoPages'
+
 /**
  * Utilidades para generar structured data (JSON-LD) para SEO
  */
@@ -8,12 +10,13 @@ export const generateOrganizationSchema = () => ({
   "@type": "Organization",
   "name": "ALENIA",
   "url": "https://aleniahub.com",
-  "logo": BRAND_LOGOS_ABSOLUTE.symbol,
+  "logo": OG_IMAGE,
   "description": "Soluciones inteligentes con IA, automatizaciones y desarrollo web para empresas.",
   "foundingDate": "2020",
   "address": {
     "@type": "PostalAddress",
-    "addressLocality": "Córdoba",
+    "streetAddress": SITE.streetAddress,
+    "addressLocality": SITE.city,
     "addressCountry": "AR"
   },
   "contactPoint": {
@@ -59,7 +62,7 @@ export const generateArticleSchema = (post) => ({
     "name": "ALENIA",
     "logo": {
       "@type": "ImageObject",
-      "url": BRAND_LOGOS_ABSOLUTE.symbol
+      "url": OG_IMAGE
     }
   }
 });

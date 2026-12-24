@@ -31,10 +31,10 @@ const DesarrolloWebForm = ({ onSubmit, nivel }) => {
   ];
 
   const rangosPresupuesto = [
-    { value: '299-599', label: '$299 - $599', descripcion: 'Proyectos básicos' },
-    { value: '600-1299', label: '$600 - $1,299', descripcion: 'Proyectos profesionales' },
-    { value: '1300-2999', label: '$1,300 - $2,999', descripcion: 'Proyectos avanzados' },
-    { value: '3000+', label: '$3,000+', descripcion: 'Proyectos empresariales' },
+    { value: '299-599', label: 'USD 299 a 599', descripcion: 'Proyectos básicos' },
+    { value: '600-1299', label: 'USD 600 a 1.299', descripcion: 'Proyectos profesionales' },
+    { value: '1300-2999', label: 'USD 1.300 a 2.999', descripcion: 'Proyectos avanzados' },
+    { value: '3000+', label: 'Más de USD 3.000', descripcion: 'Proyectos empresariales' },
     { value: 'consultar', label: 'A consultar', descripcion: 'Necesito asesoría' }
   ];
 

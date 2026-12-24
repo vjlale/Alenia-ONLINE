@@ -19,6 +19,9 @@ const root = path.resolve(__dirname, '..')
 const dist = path.join(root, 'dist')
 
 const { SITE, SEO_PAGES } = await import(pathToFileURL(path.join(root, 'src/data/seoPages.js')).href)
+const { PRIVACY_SECTIONS, PRIVACY_UPDATED } = await import(
+  pathToFileURL(path.join(root, 'src/data/privacyPolicy.js')).href
+)
 const { blogPosts } = await import(pathToFileURL(path.join(root, 'src/data/blogData.js')).href)
 
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
@@ -33,7 +36,8 @@ const abs = (p) => (p.startsWith('http') ? p : `${SITE.url}${p === '/' ? '/' : p
 const ORG_ID = `${SITE.url}/#organizacion`
 
 const organization = {
-  '@type': 'Organization',
+  // Organization + ProfessionalService (un tipo de LocalBusiness): así Google une la web con el perfil de Maps.
+  '@type': ['Organization', 'ProfessionalService'],
   '@id': ORG_ID,
   name: SITE.name,
   alternateName: SITE.legalName,
@@ -42,7 +46,17 @@ const organization = {
   description: SITE.description,
   email: SITE.email,
   telephone: SITE.whatsapp,
-  address: { '@type': 'PostalAddress', addressLocality: SITE.city, addressCountry: SITE.country },
+  image: SITE.logo,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: SITE.streetAddress,
+    postalCode: SITE.postalCode,
+    addressLocality: SITE.city,
+    addressRegion: SITE.city,
+    addressCountry: SITE.country,
+  },
+  geo: { '@type': 'GeoCoordinates', ...SITE.geo },
+  hasMap: SITE.mapsUrl,
   areaServed: 'AR',
   knowsAbout: [
     'Automatización a medida',
@@ -59,7 +73,7 @@ const organization = {
     telephone: SITE.whatsapp,
     availableLanguage: ['es'],
   },
-  sameAs: SITE.sameAs,
+  sameAs: [...SITE.sameAs, SITE.mapsUrl],
 }
 
 const website = {
@@ -225,7 +239,7 @@ function bodyFor(page, extraHtml = '') {
     `</main>`,
     `<footer><p>${esc(SITE.name)} · ${esc(SITE.city)}, Argentina · WhatsApp <a href="${SITE.whatsappUrl}">${esc(
       SITE.whatsapp
-    )}</a> · <a href="mailto:${SITE.email}">${esc(SITE.email)}</a></p></footer>`,
+    )}</a> · <a href="mailto:${SITE.email}">${esc(SITE.email)}</a> · <a href="/politica-privacidad">Política de privacidad</a></p></footer>`,
     `</div>`,
   ]
   return parts.filter(Boolean).join('\n        ')
@@ -326,6 +340,15 @@ for (const page of SEO_PAGES) {
     extra = `<ul>${blogPosts
       .map((p) => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a>: ${esc(p.excerpt)}</li>`)
       .join('')}</ul>`
+  }
+  if (page.path === '/politica-privacidad') {
+    const p = (text) => `<p>${esc(text)}</p>`
+    extra = `${p(`Última actualización: ${PRIVACY_UPDATED}`)}${PRIVACY_SECTIONS.map(
+      ({ title, body, list = [], after = [] }) =>
+        `<h2>${esc(title)}</h2>${body.map(p).join('')}${
+          list.length ? `<ul>${list.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''
+        }${after.map(p).join('')}`
+    ).join('')}`
   }
   written.push(write(page.path, render(page, extra)))
 }

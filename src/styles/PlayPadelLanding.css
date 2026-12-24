@@ -167,10 +167,10 @@
 }
 
 .pp-logo-container img {
-  width: 180px;
-  height: 180px;
+  /* Más chico que el círculo: el logo es rectangular y las esquinas se cortaban. */
+  width: 136px;
+  height: 136px;
   object-fit: contain;
-  border-radius: 50%;
   filter: drop-shadow(0 0 15px hsl(var(--pp-primary) / 0.6));
 }
 
@@ -672,6 +672,7 @@
   }
   
   .pp-hero {
+    flex-direction: column;
     padding: 4rem 1rem 2rem;
   }
   
@@ -713,8 +714,8 @@
   }
   
   .pp-logo-container img {
-    width: 130px;
-    height: 130px;
+    width: 104px;
+    height: 104px;
   }
   
   .pp-section {

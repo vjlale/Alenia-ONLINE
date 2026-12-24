@@ -315,13 +315,6 @@ class EmailJSService {
       }
 
       // Enviar email
-      console.log('📧 Enviando formulario: - emailJSService.js:317', { templateType, templateId, finalEmailData });
-      console.log('🔍 Campo descripcion enviado: - emailJSService.js:318', finalEmailData.descripcion);
-      console.log('🔍 Campo message enviado: - emailJSService.js:319', finalEmailData.message);
-      console.log('🔍 Campo mensaje enviado: - emailJSService.js:320', finalEmailData.mensaje);
-      console.log('🔍 Todos los campos: - emailJSService.js:321', Object.keys(finalEmailData));
-      console.log('🔍 DEBUGGING  Objeto completo que se envía: - emailJSService.js:322', JSON.stringify(finalEmailData, null, 2));
-      
       const response = await emailjs.send(
         this.serviceId,
         templateId,

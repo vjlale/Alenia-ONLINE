@@ -3,9 +3,15 @@ import { Mail, Phone, MapPin, Send, CheckCircle, ChevronDown, X, ArrowRight, Arr
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import emailJSService from '../services/emailJSService';
+import analyticsService from '../services/analyticsService';
+import { SITE } from '../data/seoPages';
 import ScrollReveal from '../components/common/ScrollReveal';
 import AnimatedGradient from '../components/common/AnimatedGradient';
 import { OG_IMAGE } from '../config/brand'
+
+const MAP_EMBED_URL = `https://www.google.com/maps?q=${encodeURIComponent(
+  `${SITE.streetAddress}, ${SITE.neighborhood}, ${SITE.city}, Argentina`
+)}&z=16&hl=es&output=embed`;
 
 const contactInfo = [
   {
@@ -23,8 +29,8 @@ const contactInfo = [
   {
     icon: <MapPin className="w-6 h-6" />,
     title: 'Ubicación',
-    value: 'Córdoba, Argentina',
-    action: null
+    value: `${SITE.streetAddress}, ${SITE.neighborhood}, Buenos Aires`,
+    action: SITE.mapsUrl
   },
 ];
 
@@ -110,9 +116,15 @@ export default function Contact() {
       const emailData = {
         nombre: formData.name,
         email: formData.email,
-        telefono: 'No especificado',
-        empresa: 'No especificada',
-        descripcion: formData.message,
+        telefono: formData.phone,
+        empresa: formData.company,
+        // Teléfono y empresa van también en el mensaje: es lo que siempre llega en el email.
+        descripcion: [
+          formData.message,
+          '',
+          `Teléfono: ${formData.phone || 'No especificado'}`,
+          `Empresa: ${formData.company || 'No especificada'}`,
+        ].join('\n'),
         servicio_nombre: 'Contacto General',
         categoria: 'contacto-general'
       };
@@ -121,6 +133,7 @@ export default function Contact() {
       
       if (result.success) {
         setSubmitStatus('success');
+        analyticsService.trackEvent('generate_lead', { form: 'contacto' });
         setFormData({ name: '', email: '', phone: '', company: '', message: '' });
         setCurrentStep(1);
         console.log('✅ Email de contacto enviado exitosamente');
@@ -159,7 +172,7 @@ export default function Contact() {
     <>
       <Helmet>
         <title>Contacto - Hablemos de tu proyecto | ALENIA</title>
-  <meta name="description" content="Contactá a ALENIA para transformar tu negocio con soluciones de software, automatización e inteligencia artificial. Estamos en Córdoba, Argentina." />
+  <meta name="description" content="Contactá a ALENIA para transformar tu negocio con soluciones de software, automatización e inteligencia artificial. Estamos en Palermo, Buenos Aires." />
   <link rel="canonical" href="https://aleniahub.com/contacto" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://aleniahub.com/contacto" />
@@ -468,9 +481,9 @@ export default function Contact() {
                       >
                         {info.icon}
                       </motion.div>
-                      <div>
+                      <div className="min-w-0">
                         <h4 className="font-semibold text-white group-hover:text-cyan-400 transition-colors">{info.title}</h4>
-                        <p className="text-slate-400 transition-colors duration-300 group-hover:text-cyan-300">{info.value}</p>
+                        <p className="text-slate-400 transition-colors duration-300 group-hover:text-cyan-300 [overflow-wrap:anywhere]">{info.value}</p>
                       </div>
                     </motion.a>
                   ))}
@@ -494,7 +507,8 @@ export default function Contact() {
                   </button>
                 ) : (
                   <iframe 
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d108975.55248020249!2d-64.26438424335937!3d-31.39944999999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9432985f4d8f29c7%3A0x78d627e449d039a8!2sC%C3%B3rdoba!5e0!3m2!1ses-419!2sar!4v1678886842373!5m2!1ses-419!2sar" 
+                      src={MAP_EMBED_URL}
+                      title="Mapa: oficina de ALENIA en Gorriti 5134, Palermo" 
                       width="100%" 
                       height="100%" 
                       style={{ border:0 }} 

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import ToolPage from './ToolPage';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, Play, MessageCircle, Mail, Calendar, CheckCircle, ArrowRight, RefreshCw, BarChart2, QrCode, CreditCard, Cpu, DoorOpen } from 'lucide-react';
 
@@ -98,13 +99,14 @@ export default function AutomationSimulator() {
   const selectedFlowData = selectedFlow ? automationFlows[selectedFlow] : null;
 
   return (
+    <ToolPage path="/apps/simulador-automatizaciones">
     <div className="bg-gradient-to-b from-slate-900 to-cyan-900/70 rounded-2xl p-6 sm:p-8 border border-cyan-700/50 shadow-2xl shadow-cyan-500/10">
       <div className="flex items-center gap-4 mb-4 sm:mb-6">
         <div className="bg-cyan-900/50 p-3 rounded-full border border-cyan-700">
           <Zap className="w-8 h-8 text-cyan-400" />
         </div>
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">Simulador de Automatización</h2>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white">Simulador de Automatización</h1>
           <p className="text-cyan-300 text-sm sm:text-base">Visualizá el poder de la automatización en acción.</p>
         </div>
       </div>
@@ -113,8 +115,8 @@ export default function AutomationSimulator() {
         {!simulation ? (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-slate-800/40 p-4 sm:p-6 rounded-lg border border-slate-700 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-cyan-300 mb-2">1. Elegí un flujo</label>
-              <select value={selectedFlow} onChange={(e) => setSelectedFlow(e.target.value)} className="w-full px-4 py-3 border border-slate-600 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent bg-slate-900 text-white transition-all">
+              <label htmlFor="simulador-flujo" className="block text-sm font-medium text-cyan-300 mb-2">1. Elegí un flujo</label>
+              <select id="simulador-flujo" value={selectedFlow} onChange={(e) => setSelectedFlow(e.target.value)} className="w-full px-4 py-3 border border-slate-600 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent bg-slate-900 text-white transition-all">
                 <option value="">Seleccioná una simulación...</option>
                 {Object.entries(automationFlows).map(([key, flow]) => (
                   <option key={key} value={key}>{flow.name}</option>
@@ -193,5 +195,6 @@ export default function AutomationSimulator() {
         )}
       </div>
     </div>
+    </ToolPage>
   );
 }

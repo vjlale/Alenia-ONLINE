@@ -1,24 +1,20 @@
 import { Link } from 'react-router-dom'
 import { motion, useInView } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { BRAND_LOGOS } from '../../config/brand'
+import { SITE } from '../../data/seoPages'
 import { 
   Mail, 
   Phone, 
   MapPin, 
   Linkedin, 
   Instagram,
-  Zap,
   ArrowRight,
-  CheckCircle,
   Send
 } from 'lucide-react'
 
 const Footer = () => {
   const currentYear = new Date().getFullYear()
-  const [email, setEmail] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitStatus, setSubmitStatus] = useState(null)
   const footerRef = useRef(null)
   const isInView = useInView(footerRef, { once: true, margin: '-100px' })
 
@@ -43,20 +39,6 @@ const Footer = () => {
     { name: 'LinkedIn', icon: Linkedin, href: 'https://www.linkedin.com/company/alen-ia/', color: 'hover:text-blue-400' },
     { name: 'Instagram', icon: Instagram, href: 'https://www.instagram.com/alen.ia_/', color: 'hover:text-pink-400' }
   ]
-
-  const handleNewsletterSubmit = async (e) => {
-    e.preventDefault()
-    if (!email) return
-    
-    setIsSubmitting(true)
-    // Simular envío (aquí conectarías con tu servicio de email)
-    setTimeout(() => {
-      setSubmitStatus('success')
-      setEmail('')
-      setIsSubmitting(false)
-      setTimeout(() => setSubmitStatus(null), 3000)
-    }, 1000)
-  }
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -173,10 +155,15 @@ const Footer = () => {
                 <Phone className="w-4 h-4 group-hover:scale-110 transition-transform" />
                 <span>WhatsApp +54 9 351 687-5178</span>
               </motion.a>
-              <div className="flex items-center space-x-2 text-sm text-alenia-light/70">
-                <MapPin className="w-4 h-4" />
-                <span>Córdoba, Argentina</span>
-              </div>
+              <a
+                href={SITE.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center space-x-2 text-sm text-alenia-light/70 hover:text-alenia-primary transition-colors"
+              >
+                <MapPin className="w-4 h-4 flex-shrink-0" />
+                <span>{SITE.streetAddress}, {SITE.neighborhood}, Buenos Aires</span>
+              </a>
             </div>
 
             {/* Llamado a contacto (antes: newsletter simulado que no guardaba nada) */}
@@ -224,8 +211,12 @@ const Footer = () => {
         >
           <div className="flex flex-col md:flex-row items-center justify-between text-sm text-alenia-light/70">
             <p>© {currentYear} ALENIA. Todos los derechos reservados.</p>
-            {/* Privacidad, Términos y Cookies llevaban a páginas que no existen (404): se quitan hasta tenerlas. */}
-            <p className="mt-4 md:mt-0">Córdoba, Argentina · aleniahub.com</p>
+            <p className="mt-4 md:mt-0">
+              <Link to="/politica-privacidad" className="underline underline-offset-4 hover:text-alenia-primary">
+                Política de privacidad
+              </Link>
+              {' · '}Palermo, Buenos Aires
+            </p>
           </div>
         </motion.div>
       </div>
