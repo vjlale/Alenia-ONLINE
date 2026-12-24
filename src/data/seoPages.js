@@ -208,11 +208,11 @@ export const SEO_PAGES = [
     path: '/apps',
     title: 'Apps y desarrollos de ALENIA',
     description:
-      'Apps creadas por ALENIA (Kontrol Pro, LiveVote, StageLab, Match Padel, i-Streem, E-pix y más) y software a medida para clientes de distintos rubros.',
+      'Apps creadas por ALENIA (Kontrol Pro, StageLab, Match Padel, i-Streem, E-pix y más) y software a medida para clientes de distintos rubros.',
     h1: 'Apps y desarrollos de ALENIA',
     summary:
-      'Productos propios que ya están funcionando: Kontrol Pro (ventas y stock), LiveVote (votación en vivo en pantalla), StageLab, Match Padel, i-Streem (cámara del celular a la PC) y E-pix. Además, más productos en beta y desarrollos hechos a medida para clientes.',
-    points: ['Kontrol Pro', 'LiveVote', 'StageLab', 'Match Padel', 'i-Streem', 'E-pix'],
+      'Productos propios que ya están funcionando: Kontrol Pro (ventas y stock), StageLab, Match Padel, i-Streem (cámara del celular a la PC) y E-pix. Además, más productos (como LiveVote, votación en vivo para eventos), otros en beta y desarrollos hechos a medida para clientes.',
+    points: ['Kontrol Pro', 'StageLab', 'Match Padel', 'i-Streem', 'E-pix'],
     links: [
       ['/kontrol-plus', 'Kontrol+'],
       ['/play-padel', 'Play Padel'],

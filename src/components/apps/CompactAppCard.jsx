@@ -27,11 +27,12 @@ import {
   Store,
   Database,
   Sparkles,
+  Vote,
   Box,
 } from 'lucide-react';
 
 // Íconos que usa src/data/catalogo.js (importados uno por uno para no cargar toda la librería).
-const ICONS = { Radar, CalendarCheck, SearchCheck, Contact, FileCog, CalendarClock, Trees, Calculator, Trophy, MonitorPlay, PenTool, Baby, UtensilsCrossed, Stethoscope, Hammer, ShoppingBag, Palette, Layers, HeartHandshake, Megaphone, QrCode, Medal, Store, Database, Sparkles, Box };
+const ICONS = { Radar, CalendarCheck, SearchCheck, Contact, FileCog, CalendarClock, Trees, Calculator, Trophy, MonitorPlay, PenTool, Baby, UtensilsCrossed, Stethoscope, Hammer, ShoppingBag, Palette, Layers, HeartHandshake, Megaphone, QrCode, Medal, Store, Database, Sparkles, Vote, Box };
 
 // Número de WhatsApp de ALENIA (el mismo que usaba /desarrollos-ia).
 const WHATSAPP_NUMBER = '5493516875178';
