@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import useMousePosition from '../../hooks/useMousePosition';
-import { useBannerCursorContext } from '../../contexts/BannerCursorContext';
 
 const CursorFollower = () => {
   const { x, y } = useMousePosition();
-  const { isPointerOverBanner } = useBannerCursorContext();
   const [isHovering, setIsHovering] = useState(false);
   const [cursorType, setCursorType] = useState('default');
 
@@ -57,8 +55,6 @@ const CursorFollower = () => {
       return null;
     }
   }
-
-  if (isPointerOverBanner) return null;
 
   return (
     <>

@@ -1,10 +1,6 @@
-import analyticsService from './services/analyticsService';
 import seoService from './services/seoService';
-import performanceService from './services/performanceService';
-import abTestingService from './services/abTestingService';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { AnimatePresence } from 'framer-motion';
-import { useState, useEffect, lazy } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect, lazy } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import Header from './components/common/Header'
 import Footer from './components/common/Footer'
@@ -15,7 +11,7 @@ import ScrollToTop from './components/common/ScrollToTop'
 import ScrollProgress from './components/common/ScrollProgress'
 import CursorFollower from './components/common/CursorFollower'
 import PageTransition from './components/common/PageTransition'
-import { BannerCursorProvider } from './contexts/BannerCursorContext'
+import CookieBanner from './components/common/CookieBanner'
 
 // Componentes principales (no lazy para mejor UX inicial)
 import Home from './pages/Home'
@@ -31,7 +27,6 @@ const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
 const SolucionLevels = lazy(() => import('./pages/SolucionLevels'));
 const Automatizaciones = lazy(() => import('./pages/Automatizaciones'));
 const KontrolPlusLanding = lazy(() => import('./pages/KontrolPlusLanding'));
-const ABTestingDashboard = lazy(() => import('./components/admin/ABTestingDashboard'));
 const ROICalculator = lazy(() => import('./components/apps/ROICalculator'));
 const AutomationSimulator = lazy(() => import('./components/apps/AutomationSimulator'));
 const PicShopEmbed = lazy(() => import('./components/apps/PicShopEmbed'));
@@ -40,49 +35,15 @@ const IStreemLanding = lazy(() => import('./pages/IStreemLanding'));
 const SolucionesHub = lazy(() => import('./pages/SolucionesHub'));
 const SolucionesDigitales = lazy(() => import('./pages/SolucionesDigitales'));
 const LaiaHistoria = lazy(() => import('./pages/LaiaHistoria'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 
 import './styles/globals.css'
 
-// Componente para tracking de navegación
-function NavigationTracker() {
-  const location = useLocation();
-
-  useEffect(() => {
-    // Track page views
-    analyticsService.trackPageView(location.pathname, document.title);
-    
-    // Aplicar experimentos A/B específicos de página
-    if (location.pathname === '/') {
-      abTestingService.applyExperiment('hero_cta', '[data-hero-cta]');
-      abTestingService.applyExperiment('newsletter_cta', '[data-newsletter-cta]');
-    } else if (location.pathname === '/soluciones') {
-      abTestingService.applyExperiment('pricing_display', '[data-pricing]');
-      abTestingService.applyExperiment('services_layout', '[data-services-layout]');
-    }
-  }, [location]);
-
-  return null;
-}
-
 // Componente principal de la aplicación
 function AppContent() {
-  const [servicesLoaded, setServicesLoaded] = useState(false);
-  const [consentGiven, setConsentGiven] = useState(false);
-
   useEffect(() => {
-    // Inicializar servicios básicos
-    initializeServices();
-    
-    // Cargar consent de localStorage
-    const savedConsent = localStorage.getItem('cookie_consent');
-    if (savedConsent) {
-      const consent = JSON.parse(savedConsent);
-      setConsentGiven(true);
-      handleConsentUpdate(consent);
-    } else {
-      // Mostrar banner de cookies si no hay consent
-      showCookieBanner();
-    }
+    // Precarga la imagen principal
+    seoService.preloadCriticalResources();
 
     // Prefetch inteligente de rutas lazy críticas durante el idle time
     const prefetchRoutes = () => {
@@ -127,90 +88,9 @@ function AppContent() {
     };
   }, []);
 
-  const initializeServices = async () => {
-    try {
-      // Servicios que no requieren consent
-      console.log('🚀 Initializing core services...');
-      
-      // SEO Service (no requiere consent)
-      seoService.preloadCriticalResources();
-      seoService.optimizeImages();
-      
-      // Performance Service (no requiere consent)
-      // Ya se inicializa automáticamente
-      
-      // A/B Testing Service (no requiere consent de tracking)
-      // Ya se inicializa automáticamente
-      
-      setServicesLoaded(true);
-      console.log('✅ Core services initialized');
-    } catch (error) {
-      console.error('❌ Error initializing services:', error);
-    }
-  };
-
-  const handleConsentUpdate = async (consent) => {
-    // Actualizar configuración de analytics según consent
-    if (consent.analytics || consent.marketing) {
-      try {
-        await analyticsService.init();
-        console.log('📊 Analytics services initialized with consent');
-      } catch (error) {
-        console.error('❌ Error initializing analytics:', error);
-      }
-    }
-    
-    // Configurar consent mode
-    analyticsService.setConsentMode(consent.analytics, consent.marketing);
-    
-    // Guardar consent
-    localStorage.setItem('cookie_consent', JSON.stringify(consent));
-    setConsentGiven(true);
-  };
-
-  const showCookieBanner = () => {
-    // Crear banner de cookies si no existe
-    if (document.getElementById('cookie-banner')) return;
-
-    const banner = document.createElement('div');
-    banner.id = 'cookie-banner';
-    banner.className = 'fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 p-4 z-50';
-    banner.innerHTML = `
-      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="text-sm text-gray-300">
-          <p>Utilizamos cookies para mejorar tu experiencia y analizar el tráfico. 
-          <a href="/politica-privacidad" class="text-alenia-primary hover:underline">Más información</a></p>
-        </div>
-        <div class="flex gap-2">
-          <button id="accept-essential" class="px-4 py-2 text-sm bg-gray-600 text-white rounded hover:bg-gray-500 transition-colors">
-            Solo esenciales
-          </button>
-          <button id="accept-all" class="px-4 py-2 text-sm bg-alenia-primary text-white rounded hover:bg-alenia-secondary transition-colors">
-            Aceptar todas
-          </button>
-        </div>
-      </div>
-    `;
-
-    // Event listeners
-    banner.querySelector('#accept-essential').onclick = () => {
-      handleConsentUpdate({ analytics: false, marketing: false, essential: true });
-      banner.remove();
-    };
-
-    banner.querySelector('#accept-all').onclick = () => {
-      handleConsentUpdate({ analytics: true, marketing: true, essential: true });
-      banner.remove();
-    };
-
-    document.body.appendChild(banner);
-  };
-
   return (
-    <BannerCursorProvider>
     <div className="relative min-h-screen bg-alenia-dark">
       {/* El schema Organization/WebSite/FAQ va en el HTML estático (scripts/prerender-seo.mjs). */}
-      <NavigationTracker />
       <ScrollToTop />
       <ScrollProgress />
       <CursorFollower />
@@ -246,29 +126,19 @@ function AppContent() {
           <Route path="/soluciones/ciberseguridad" element={<Navigate to="/soluciones" replace />} />
           <Route path="/soluciones/:categoria" element={<LazyRoute component={SolucionLevels} />} />
           <Route path="/soluciones/detalle/:id" element={<LazyRoute component={ServiceDetail} />} />
-          <Route path="/admin/ab-testing" element={<LazyRoute component={ABTestingDashboard} showErrorDetails={true} />} />
           <Route path="/automatizaciones" element={<LazyRoute component={Automatizaciones} />} />
           <Route path="/kontrol-plus" element={<LazyRoute component={KontrolPlusLanding} />} />
           <Route path="/play-padel" element={<LazyRoute component={PlayPadelLanding} />} />
           <Route path="/apps/i-streem" element={<LazyRoute component={IStreemLanding} />} />
           <Route path="/casos/laia" element={<LazyRoute component={LaiaHistoria} />} />
           <Route path="/laia" element={<Navigate to="/casos/laia" replace />} />
+          <Route path="/politica-privacidad" element={<LazyRoute component={PrivacyPolicy} />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </PageTransition>
       <Footer />
-      
-      {/* Debug info en desarrollo */}
-      {import.meta.env.DEV && servicesLoaded && (
-        <div className="fixed bottom-4 right-4 bg-gray-800 text-white p-2 rounded text-xs opacity-70 z-40">
-          <div>🚀 Services: {servicesLoaded ? 'Ready' : 'Loading'}</div>
-          <div>📊 Analytics: {consentGiven ? 'Active' : 'Pending'}</div>
-          <div>🧪 A/B Tests: {abTestingService.experiments.size} active</div>
-          <div>⚡ Performance: {performanceService ? 'Monitoring' : 'Disabled'}</div>
-        </div>
-      )}
+      <CookieBanner />
     </div>
-    </BannerCursorProvider>
   );
 }
 

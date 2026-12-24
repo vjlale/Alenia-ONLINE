@@ -62,7 +62,7 @@ const LogoLink = ({ item, isActive, onClick, mobile = false }) => {
   const img = (
     <span className="flex items-center gap-1.5">
       <img
-        src={item.logoPath || '/images/7.png'}
+        src={item.logoPath || '/images/7.webp'}
         alt=""
         aria-hidden="true"
         className={`${mobile ? 'h-10' : 'h-8'} w-auto ${item.wide ? 'max-w-[80px]' : 'max-w-[56px]'} object-contain`}

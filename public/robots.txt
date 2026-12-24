@@ -1,7 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /p/
-Disallow: /admin/
 
 # Buscadores con IA: bienvenidos
 User-agent: GPTBot

@@ -114,8 +114,8 @@ const FEATURE_IMAGES = {
   transmitir: '/images/i-streem/transmisor.png',
   ver: '/images/i-streem/viewer.png',
   estudio: '/images/i-streem/modo-estudio.png',
-  health: '/images/i-streem/health-check.png',
-  resolume: '/images/i-streem/guia-resolume-v2.png',
+  health: '/images/i-streem/health-check.webp',
+  resolume: '/images/i-streem/guia-resolume-v2.webp',
 };
 
 const FLOW_STEPS = [
@@ -287,7 +287,7 @@ export default function IStreemLanding() {
               className="mb-8 flex items-center"
             >
               <img
-                src="/images/i-streem/logo.png"
+                src="/images/i-streem/logo.webp"
                 alt="i-Streem"
                 className="h-20 w-auto sm:h-24"
                 style={{ filter: `drop-shadow(0 0 24px ${CYAN}33)` }}
@@ -635,7 +635,7 @@ export default function IStreemLanding() {
                 className="relative overflow-hidden rounded-2xl border border-white/10 shadow-[0_25px_80px_rgba(0,0,0,0.6)]"
                 style={{ boxShadow: `0 25px 80px rgba(0,0,0,0.6), 0 0 0 1px ${CYAN}33` }}
               >
-                <img src="/images/i-streem/health-check.png" alt="Health Check pre-show" className="w-full object-cover" />
+                <img src="/images/i-streem/health-check.webp" alt="Health Check pre-show" className="w-full object-cover" />
               </motion.div>
             </div>
           </div>
@@ -670,7 +670,7 @@ export default function IStreemLanding() {
               className="relative overflow-hidden rounded-3xl border border-white/10 shadow-[0_30px_100px_rgba(0,0,0,0.6)]"
             >
               <img
-                src="/images/i-streem/guia-resolume-v2.png"
+                src="/images/i-streem/guia-resolume-v2.webp"
                 alt="Guía Resolume — Browser Source"
                 className="w-full object-cover"
               />
@@ -784,7 +784,7 @@ export default function IStreemLanding() {
               />
               <div className="relative text-center">
                 <img
-                  src="/images/i-streem/icon.png"
+                  src="/images/i-streem/icon.webp"
                   alt="i-Streem"
                   className="mx-auto mb-6 h-20 w-20"
                   style={{ filter: `drop-shadow(0 0 30px ${CYAN}66)` }}

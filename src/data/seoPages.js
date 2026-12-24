@@ -72,7 +72,7 @@ const HUB_FAQ = [
   },
 ]
 
-// Pregunta que se muestra en Inicio (lo visible de Inicio no se toca sin OK del usuario).
+// Pregunta que se muestra en Inicio.
 const HOME_TOTEM_FAQ = {
   q: '¿Qué diferencia hay entre un tótem de cobro y ALENIA HUB?',
   a: 'Un tótem cobra. ALENIA HUB diseña la solución completa para tu negocio: los equipos, el software y la IA que hagan falta para que funcione solo.',
@@ -125,7 +125,7 @@ export const SEO_PAGES = [
     title: 'ALENIA | Automatización a medida con hardware, software e IA',
     description:
       'ALENIA desarrolla soluciones de automatización a medida con hardware, software e IA. Traenos el desafío y lo automatizamos. Apps y webs a medida. Palermo, Buenos Aires.',
-    h1: 'Automatizamos tu negocio completo: hardware, software e IA',
+    h1: 'Automatizamos tu negocio con hardware, software e IA',
     summary:
       'Desarrollamos soluciones con inteligencia: hardware, software e IA a medida de cada negocio. Traenos el desafío y lo automatizamos. Un caso real: LaIA, una lavandería que funciona sola las 24 horas.',
     points: [
@@ -280,5 +280,41 @@ export const SEO_PAGES = [
     description: `Contactá a ALENIA por WhatsApp (${SITE.whatsapp}) o por mail. Automatización a medida, apps y webs. Palermo, Buenos Aires.`,
     h1: 'Hablemos de tu proyecto',
     summary: `Escribinos por WhatsApp al ${SITE.whatsapp} o a ${SITE.email}. Contanos qué querés automatizar.`,
+  },
+  {
+    path: '/apps/calculadora-roi',
+    title: 'Calculadora de ROI gratis en pesos | ALENIA',
+    description:
+      'Calculá gratis el ROI (retorno de tu inversión): poné cuánto invertiste y cuánto generó, y mirá el porcentaje y la ganancia o pérdida en pesos.',
+    h1: 'Calculadora de ROI',
+    summary:
+      'Herramienta gratis para saber si una inversión rindió. Ingresás lo que invertiste y lo que generó, y te muestra el porcentaje de retorno y la ganancia o pérdida en pesos.',
+    links: [['/apps', 'Todas las apps']],
+  },
+  {
+    path: '/apps/simulador-automatizaciones',
+    title: 'Simulador de automatizaciones para negocios | ALENIA',
+    description:
+      'Mirá paso a paso cómo funciona un negocio automatizado: lavado con QR, compra en una vending y acceso al local sin llaves ni personal.',
+    h1: 'Simulador de Automatización',
+    summary:
+      'Elegí un ejemplo y mirá cada paso: un lavado que arranca solo con QR, una compra en una máquina vending o la entrada a un local sin llaves.',
+    links: [['/apps', 'Todas las apps'], ['/soluciones/hub', 'ALENIA HUB']],
+  },
+  {
+    path: '/apps/picshop',
+    title: 'PicShop AI Studio | Editor de imágenes con IA | ALENIA',
+    description: 'PicShop AI Studio es el editor de imágenes con inteligencia artificial de ALENIA. Se usa desde el navegador.',
+    h1: 'PicShop AI Studio',
+    summary: 'Editor de imágenes con inteligencia artificial de ALENIA, para usar desde el navegador.',
+    links: [['/apps', 'Todas las apps']],
+  },
+  {
+    path: '/politica-privacidad',
+    title: 'Política de privacidad | ALENIA',
+    description:
+      'Qué datos recibe ALENIA en aleniahub.com, para qué los usa, qué cookies hay y cómo pedir que se corrijan o borren.',
+    h1: 'Política de privacidad',
+    summary: 'Te contamos en simple qué datos recibimos en aleniahub.com, para qué los usamos y cómo pedirnos que los corrijamos o los borremos.',
   },
 ]

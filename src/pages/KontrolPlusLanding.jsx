@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import ScrollReveal from '../components/common/ScrollReveal'
 import emailJSService from '../services/emailJSService'
+import analyticsService from '../services/analyticsService'
 
 const DOWNLOAD_URL =
   'https://github.com/vjlale/KONTROL-By-Alenia/releases/download/v3.0.0/ALENIA-GESTION-KONTROL+_v2.3.0_Complete.zip'
@@ -90,7 +91,7 @@ const SCREENS = [
   {
     id: 'menu',
     label: 'Menú',
-    img: '/images/screenshot/PANTALLA MENU-v2.png',
+    img: '/images/screenshot/PANTALLA MENU-v2.webp',
     title: 'La trastienda ordenada',
     body: 'Productos, carga masiva, reportes, ofertas, usuarios y el panel inteligente, en un solo menú.',
     points: ['Usuarios con su propio acceso', 'Carga masiva desde planilla', 'Acceso directo al panel inteligente'],
@@ -279,6 +280,7 @@ export default function KontrolPlusLanding() {
       setDownloadOpened(!!win)
       setConfirmVisible(true)
       setSubmitStatus('success')
+      analyticsService.trackEvent('generate_lead', { form: 'descarga-kontrol-plus' })
     } catch (err) {
       console.error('Error inesperado durante el proceso de descarga:', err)
       setSubmitStatus('error')
@@ -307,10 +309,10 @@ export default function KontrolPlusLanding() {
           property="og:description"
           content="Gestioná ventas y stock con un programa que funciona sin internet. Reportes, ofertas y sugerencias de reposición. Descarga gratuita."
         />
-        <meta property="og:image" content="https://aleniahub.com/images/7.png?v=2" />
+        <meta property="og:image" content="https://aleniahub.com/images/7.webp?v=2" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Kontrol+ | Programa gratis de ventas y stock para Windows" />
-        <meta name="twitter:image" content="https://aleniahub.com/images/7.png?v=2" />
+        <meta name="twitter:image" content="https://aleniahub.com/images/7.webp?v=2" />
       </Helmet>
 
       <main className="min-h-screen bg-[#100F1C] py-20 font-sans text-slate-300">

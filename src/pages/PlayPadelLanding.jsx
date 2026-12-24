@@ -72,7 +72,7 @@ const PlayPadelLanding = () => {
         <meta property="og:url" content="https://aleniahub.com/play-padel" />
         <meta property="og:title" content="Match Padel | Armá partidos y llená tu club" />
         <meta property="og:description" content="Formá tu dupla, desafiá a otras de tu nivel, gestioná las reservas de tu club y fidelizá a tus socios." />
-        <meta property="og:image" content="https://aleniahub.com/images/playpadel/650d36c51e390141790f6967b34abe4d8959e5465ed8a3b653d7114402f60ac0.png" />
+        <meta property="og:image" content="https://aleniahub.com/images/playpadel/match-padel-og.jpg" />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
@@ -110,7 +110,7 @@ const PlayPadelLanding = () => {
           <div className="pp-hero-content">
             <div className="pp-logo-container">
               <img
-                src="/images/playpadel/650d36c51e390141790f6967b34abe4d8959e5465ed8a3b653d7114402f60ac0.png"
+                src="/images/playpadel/match-padel-logo-v2.webp"
                 alt="Logo de Match Padel"
               />
             </div>
@@ -289,7 +289,7 @@ const PlayPadelLanding = () => {
                 'Avisos al instante',
                 'Actividad a tu medida'
               ]}
-              imageSrc="/images/playpadel/home1.png"
+              imageSrc="/images/playpadel/home1.webp"
               imageAlt="Pantalla de inicio y muro social de Match Padel"
             />
 
@@ -305,7 +305,7 @@ const PlayPadelLanding = () => {
                 'Foto de perfil',
                 'Progreso visible para otros jugadores'
               ]}
-              imageSrc="/images/playpadel/perfil1.png"
+              imageSrc="/images/playpadel/perfil1.webp"
               imageAlt="Perfil de jugador"
               reverse
             />
@@ -322,7 +322,7 @@ const PlayPadelLanding = () => {
                 'Contrapropuestas',
                 'Historial de desafíos enviados y recibidos'
               ]}
-              imageSrc="/images/playpadel/desafio.png"
+              imageSrc="/images/playpadel/desafio.webp"
               imageAlt="Búsqueda de desafíos"
             />
 
@@ -338,7 +338,7 @@ const PlayPadelLanding = () => {
                 'Estadísticas de cada jugador',
                 'Se actualiza al instante'
               ]}
-              imageSrc="/images/playpadel/Ranking.png"
+              imageSrc="/images/playpadel/Ranking.webp"
               imageAlt="Rankings de jugadores"
               reverse
             />
@@ -355,7 +355,7 @@ const PlayPadelLanding = () => {
                 'Progreso mensual y anual',
                 'Comparación con otros jugadores'
               ]}
-              imageSrc="/images/playpadel/puntos.png"
+              imageSrc="/images/playpadel/puntos.webp"
               imageAlt="Puntos y logros"
             />
 
@@ -371,7 +371,7 @@ const PlayPadelLanding = () => {
                 'Cancelás o modificás en un toque',
                 'Reportes de ocupación por horario'
               ]}
-              imageSrc="/images/playpadel/gestionreservas.png"
+              imageSrc="/images/playpadel/gestionreservas.webp"
               imageAlt="Gestión de reservas para clubes"
               reverse
             />

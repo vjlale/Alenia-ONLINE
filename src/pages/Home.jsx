@@ -1,22 +1,20 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle, Zap, X, ChevronDown, Cpu, Smartphone, Bot, Network } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowRight, CheckCircle, X, Cpu, Smartphone, Bot, Network } from 'lucide-react';
+import { useRef, useState } from 'react';
 import emailJSService from '../services/emailJSService';
-import SmartImage from '../components/common/SmartImage';
-import AnimatedLogoBackdrop from '../components/common/AnimatedLogoBackdrop';
-import InteractiveSpaceBanner from '../components/landing/InteractiveSpaceBanner';
-import ParticleBackground from '../components/common/ParticleBackground';
+import analyticsService from '../services/analyticsService';
+import HeroNodeNetwork from '../components/landing/HeroNodeNetwork';
 import NodeNetworkBackground from '../components/common/NodeNetworkBackground';
-import ScrollReveal from '../components/common/ScrollReveal';
 import { Helmet } from 'react-helmet-async';
 import FaqSection from '../components/common/FaqSection';
 import { FAQS, SEO_PAGES } from '../data/seoPages';
-import { BRAND_LOGOS, OG_IMAGE, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '../config/brand'
+import { OG_IMAGE, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '../config/brand'
 
 const HOME_SEO = SEO_PAGES.find((p) => p.path === '/');
 
 export default function Home() {
+  const heroRef = useRef(null);
   const [showModal, setShowModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
@@ -46,7 +44,8 @@ export default function Home() {
         email: formData.email,
         telefono: 'No especificado',
         empresa: formData.rubro || 'No especificada',
-        descripcion: formData.mensaje,
+        // El rubro va también en el mensaje: es lo que siempre llega en el email.
+        descripcion: `${formData.mensaje}\n\nRubro: ${formData.rubro}`.trim(),
         servicio_nombre: 'Consultoría Estratégica',
         categoria: 'consultoria-general'
       };
@@ -55,6 +54,7 @@ export default function Home() {
       
       if (result.success) {
         setSubmitStatus('success');
+        analyticsService.trackEvent('generate_lead', { form: 'consultoria' });
         setFormData({ nombre: '', email: '', rubro: '', mensaje: '' });
         console.log('✅ Email de consultoría enviado exitosamente');
         setTimeout(() => {
@@ -95,131 +95,49 @@ export default function Home() {
   <meta property="twitter:image:alt" content="ALENIA - Resultados con Inteligencia" />
       </Helmet>
       
-      {/* Interactive Space Banner - Fullscreen */}
-      <InteractiveSpaceBanner />
-      
-      {/* Particle Background */}
-      <ParticleBackground particleCount={30} />
-      
-      {/* Hero Section Modernizado — ancla para salir del banner interactivo */}
+      {/* Primera pantalla: qué hace ALENIA y cómo contactarla. La red de nodos es solo el fondo. */}
       <section
-        id="contenido-principal"
-        className="relative min-h-screen flex items-center justify-center py-20 bg-transparent overflow-hidden scroll-mt-4"
+        ref={heroRef}
+        className="relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-black"
       >
-        {/* Parallax background layers */}
-        <div className="absolute inset-0 parallax-container">
-          <div className="parallax-layer parallax-layer-slow opacity-20">
-            <div className="absolute inset-0 bg-gradient-to-br from-alenia-primary/20 via-alenia-secondary/20 to-alenia-accent/20" />
+        <HeroNodeNetwork containerRef={heroRef} />
+        {/* Oscurece el centro para que el texto se lea sobre los nodos */}
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.82)_0%,rgba(0,0,0,0.6)_55%,rgba(0,0,0,0.15)_100%)]"
+          aria-hidden="true"
+        />
+
+        <div className="container relative z-10 mx-auto max-w-4xl px-6 py-12 text-center">
+          <p className="mb-4 text-sm font-semibold text-cyan-300 md:text-base">
+            Venimos a cambiar las reglas del juego
+          </p>
+          <h1 className="mb-5 text-balance font-display text-4xl font-extrabold leading-tight text-white md:text-6xl">
+            Automatizamos tu negocio con hardware, software e IA
+          </h1>
+          <p className="mx-auto mb-8 max-w-2xl text-lg leading-relaxed text-white/85 md:text-xl">
+            Traenos el desafío y te armamos el sistema a medida. Lo pagás una sola vez y es tuyo, sin
+            suscripción por mes.
+          </p>
+          <div className="flex flex-col justify-center gap-3 sm:flex-row sm:gap-4">
+            <Link
+              to="/contacto"
+              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-green-400 to-green-500 px-8 py-3 font-bold text-black transition-colors hover:from-green-300 hover:to-green-400"
+            >
+              Contanos tu proyecto
+              <ArrowRight className="h-5 w-5" />
+            </Link>
+            <Link
+              to="/soluciones"
+              className="inline-flex min-h-[52px] items-center justify-center rounded-xl border-2 border-cyan-500 bg-black/40 px-8 py-3 font-bold text-white transition-colors hover:bg-cyan-500/15"
+            >
+              Ver soluciones
+            </Link>
           </div>
-        </div>
-
-        <div className="container mx-auto px-8 relative z-10">
-          <div className="max-w-5xl mx-auto text-center">
-            <div className="glass-advanced rounded-3xl p-8 md:p-12 box-shadow-card-hover border border-alenia-primary/30 relative overflow-hidden">
-              {/* Fondo animado detrás del logo */}
-              <AnimatedLogoBackdrop intensity={0.6} />
-              
-              {/* Gradient overlay animado */}
-              <div className="absolute inset-0 bg-gradient-animated opacity-10 pointer-events-none" />
-              
-              {/* Logo Principal con reveal animation */}
-              <ScrollReveal delay={0.2} direction="scale">
-                <motion.div 
-                  className="mb-8 relative z-10"
-                  whileHover={{ scale: 1.05, rotate: [0, -2, 2, -2, 0] }}
-                  transition={{ duration: 0.5 }}
-                >
-                  <SmartImage 
-                    src={BRAND_LOGOS.lockupFull}
-                    alt="ALENIA"
-                    className="w-50 h-auto sm:w-52 md:w-64 lg:w-72 mx-auto object-contain drop-shadow-2xl cursor-pointer"
-                    width={1080}
-                    height={540}
-                    priority={true}
-                  />
-                </motion.div>
-              </ScrollReveal>
-              
-              {/* Título principal */}
-              <ScrollReveal delay={0.4} direction="up">
-                <h1 className="grid flex-wrap text-4xl md:text-6xl lg:text-7xl font-display font-extrabold mb-10 max-w-4xl mx-auto relative z-10">
-                  VENIMOS A CAMBIAR LAS REGLAS DEL JUEGO, NO PAGUÉS MÁS SUSCRIPCIONES POR MES!
-                </h1>
-              </ScrollReveal>
-              
-              {/* CTAs con efecto 3D */}
-              <ScrollReveal delay={0.8} direction="up">
-                <div className="flex flex-col sm:flex-row gap-4 justify-center relative z-10">
-                  <motion.div
-                    whileHover={{ 
-                      scale: 1.05,
-                      rotateY: 5,
-                      z: 50
-                    }}
-                    whileTap={{ scale: 0.95 }}
-                    style={{ perspective: 1000 }}
-                  >
-                    <Link 
-                      to="/apps" 
-                      className="group relative bg-gradient-to-r from-purple-500 to-cyan-500 text-white font-bold px-8 py-4 rounded-xl overflow-hidden glow-btn flex items-center gap-2 justify-center transform-gpu"
-                    >
-                      <span className="relative z-10 flex items-center gap-2">
-                        Ver nuestras apps
-                        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                      </span>
-                      <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-purple-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    </Link>
-                  </motion.div>
-                  
-                  <motion.div
-                    whileHover={{ 
-                      scale: 1.05,
-                      rotateY: -5,
-                      z: 50
-                    }}
-                    whileTap={{ scale: 0.95 }}
-                    style={{ perspective: 1000 }}
-                  >
-                    <Link 
-                      to="/soluciones" 
-                      className="group relative border-2 border-cyan-500 text-white font-bold px-8 py-4 rounded-xl overflow-hidden hover:bg-cyan-500/10 backdrop-blur-sm flex items-center gap-2 justify-center transform-gpu transition-all duration-300"
-                    >
-                      <span className="relative z-10 flex items-center gap-2">
-                        Ver Soluciones
-                        <Zap className="w-5 h-5 group-hover:rotate-12 transition-transform" />
-                      </span>
-                      <div className="absolute inset-0 bg-cyan-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-xl" />
-                    </Link>
-                  </motion.div>
-                </div>
-              </ScrollReveal>
-
-              {/* Scroll Indicator Animado */}
-              <ScrollReveal delay={1.2} direction="up">
-                <motion.div
-                  className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-alenia-primary/70"
-                  animate={{ y: [0, 10, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  <span className="text-sm font-medium">Desplázate</span>
-                  <ChevronDown className="w-6 h-6" />
-                </motion.div>
-              </ScrollReveal>
-
-              {/* Overlay de borde neón animado */}
-              <motion.div 
-                className="pointer-events-none absolute inset-0 rounded-3xl z-[5] ring-2 ring-cyan-400/70"
-                animate={{
-                  boxShadow: [
-                    '0 0 20px rgba(34, 211, 238, 0.5)',
-                    '0 0 40px rgba(34, 211, 238, 0.8)',
-                    '0 0 20px rgba(34, 211, 238, 0.5)'
-                  ]
-                }}
-                transition={{ duration: 3, repeat: Infinity }}
-              />
-            </div>
-          </div>
+          <p className="mt-6">
+            <Link to="/apps" className="inline-block py-2 text-white/80 underline underline-offset-4 hover:text-white">
+              Ver nuestras apps listas para usar
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -238,10 +156,13 @@ export default function Home() {
           >
             <div className="glass-advanced rounded-2xl p-6 md:p-12 border border-alenia-primary/20 text-center">
               <h2 className="text-3xl md:text-5xl font-display font-bold text-white mb-3">
-                Sin suscripciones. Sin pagos mensuales.
+                Tu desarrollo a medida, sin pagos mensuales.
               </h2>
               <p className="text-xl md:text-2xl text-alenia-primary font-semibold">
                 Pagás una vez. Tenés tu sistema. Para siempre.
+              </p>
+              <p className="mt-4 text-white/75">
+                Nuestras apps listas para usar, como Kontrol Pro o i-Streem, tienen su propio plan.
               </p>
             </div>
           </motion.section>

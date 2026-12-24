@@ -59,7 +59,7 @@ const Header = () => {
                   }`}
                   style={{ minWidth: 90 }}
                 >
-                  <img src="/images/7.png" alt="KONTROL+" className="w-16 h-auto" />
+                  <img src="/images/7.webp" alt="KONTROL+" className="w-16 h-auto" />
                 </Link>
               ) : (
                 <Link
@@ -124,7 +124,7 @@ const Header = () => {
                   >
                     {item.isLogo ? (
                       <div className="flex items-center">
-                        <img src="/images/7.png" alt="KONTROL+" className="w-12 h-auto mr-2" />
+                        <img src="/images/7.webp" alt="KONTROL+" className="w-12 h-auto mr-2" />
                         KONTROL+
                       </div>
                     ) : (
