@@ -18,7 +18,7 @@ const REACH_MAX = 340;
 const REACH_GROWTH = 1.8;
 const JOIN_EVERY = 4;
 const JOIN_FRAMES = 70;
-const LEAVE_FRAMES = 150;
+const LEAVE_FRAMES = 75;
 const FIGURE_SPIN = 0.018;
 const FIGURE_TILT = 0.45;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -47,8 +47,8 @@ const DOUBLE_PRESS_MS = 350;
 const DOUBLE_PRESS_DISTANCE = 45;
 const BLAST_RADIUS = 340;
 const BLAST_SPEED = 17;
-// Después de la explosión, cada neurona vuelve de a poco a su lugar.
-const RETURN_PULL = 0.0004;
+// Después de soltar o de la explosión, cada neurona vuelve de a poco a su lugar.
+const RETURN_PULL = 0.0014;
 
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const rgba = (color, alpha) => `rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
@@ -86,6 +86,9 @@ export class NeuralNetwork {
     this.members = [];
     this.size = 0;
     this.nextJoin = 0;
+    // Luz del centro: 0 en reposo, 1 con la red apretada.
+    this.core = 0;
+    this.coreTurn = 0;
     this.trail = [];
     this.lastPress = null;
     this.pointer = { x: 0, y: 0, over: false, pressed: false, touch: false };
@@ -113,6 +116,8 @@ export class NeuralNetwork {
     this.linkDistance = width < 768 ? 130 : 190;
     this.figureRadius = width < 768 ? 116 : 155;
     this.maxMembers = width < 768 ? 70 : 110;
+    // En pantallas chicas la explosión es más corta, para no dejarlas vacías.
+    this.blastScale = Math.min(width, height) < 500 ? 0.4 : 1;
     // El espacio sigue más allá de la pantalla: lo que sale por un lado vuelve a entrar por el otro.
     this.margin = this.linkDistance;
     this.spaceWidth = width + this.margin * 2;
@@ -154,6 +159,7 @@ export class NeuralNetwork {
       member: false,
       joined: 0,
       point: null,
+      edge: 0,
     };
   }
 
@@ -186,9 +192,26 @@ export class NeuralNetwork {
     this.fire(x, y, 0.7);
   }
 
-  /** Las neuronas unidas se sueltan: la figura se va deshaciendo y cada una vuelve a donde estaba. */
+  /**
+   * Las neuronas unidas se sueltan y la figura se abre hacia afuera. De los lugares que
+   * habían dejado, cada una toma el que le queda más cerca: así no se enredan en el centro.
+   */
   letGo() {
-    for (const n of this.members) n.member = false;
+    const { members, pointer } = this;
+    const fromCenter = (home) => Math.hypot(...this.shortest(pointer, home));
+    const homes = members.map((n) => n.home).sort((a, b) => fromCenter(b) - fromCenter(a));
+    const waiting = new Set(members);
+    for (const home of homes) {
+      let nearest = null;
+      let best = Infinity;
+      for (const n of waiting) {
+        const distance = Math.hypot(...this.shortest(n, home));
+        if (distance < best) [nearest, best] = [n, distance];
+      }
+      waiting.delete(nearest);
+      nearest.home = home;
+      nearest.member = false;
+    }
     this.members = [];
     this.size = 0;
   }
@@ -221,22 +244,24 @@ export class NeuralNetwork {
 
   /** Doble clic o doble toque: una explosión que aleja las neuronas cercanas. */
   explode(x, y) {
+    const reach = BLAST_RADIUS * this.blastScale;
+    const speed = BLAST_SPEED * this.blastScale;
     for (const n of this.neurons) {
       const dx = n.x - x;
       const dy = n.y - y;
       const distance = Math.hypot(dx, dy);
-      if (distance > BLAST_RADIUS) continue;
-      const strength = 1 - distance / BLAST_RADIUS;
+      if (distance > reach) continue;
+      const strength = 1 - distance / reach;
       const angle = distance > 1 ? Math.atan2(dy, dx) : Math.random() * TAU;
       n.home = n.home || { x: n.x, y: n.y };
-      n.vx = Math.cos(angle) * BLAST_SPEED * strength;
-      n.vy = Math.sin(angle) * BLAST_SPEED * strength;
+      n.vx = Math.cos(angle) * speed * strength;
+      n.vy = Math.sin(angle) * speed * strength;
       n.charge = 1;
     }
     for (let i = 0; i < 28; i++) {
       const angle = (i / 28) * TAU + Math.random() * 0.2;
-      const speed = 7 + Math.random() * 9;
-      this.sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, tint: Math.random() });
+      const pace = 7 + Math.random() * 9;
+      this.sparks.push({ x, y, vx: Math.cos(angle) * pace, vy: Math.sin(angle) * pace, life: 1, tint: Math.random() });
     }
     this.sparks = this.sparks.slice(-84);
     this.fire(x, y, 1);
@@ -246,8 +271,14 @@ export class NeuralNetwork {
 
   sendSignal(from, hops) {
     if (this.signals.length >= MAX_SIGNALS) return;
+    // Dentro de la figura, las señales van por las aristas y no por el aire. Algunas se cortan, para no llenarla.
+    const inFigure = from.member && from.joined > 0.5;
+    if (inFigure && Math.random() < 0.15) return;
     const near = this.neurons.filter(
-      (n) => n !== from && Math.hypot(n.x - from.x, n.y - from.y) < this.linkDistance * 0.9
+      (n) =>
+        n !== from &&
+        Math.hypot(n.x - from.x, n.y - from.y) < this.linkDistance * 0.9 &&
+        (!inFigure || this.neighbors(from, n))
     );
     if (!near.length) return;
     const to = near[Math.floor(Math.random() * near.length)];
@@ -308,6 +339,7 @@ export class NeuralNetwork {
     this.edgeLength = 1.3 * Math.sqrt((2 * TAU) / count);
     members.forEach((n, i) => {
       n.joined = Math.min(1, n.joined + step / JOIN_FRAMES);
+      n.edge = this.edgeLength;
       n.point = spin(spherePoint(Math.min(i, count - 0.5), count), this.time * FIGURE_SPIN);
       const [x, y, z] = n.point;
       const near = 1 + z * 0.16;
@@ -321,7 +353,10 @@ export class NeuralNetwork {
   update(step) {
     this.time += step;
     const { pointer } = this;
-    if (pointer.pressed && pointer.over) this.gather(step);
+    const holding = pointer.pressed && pointer.over;
+    if (holding) this.gather(step);
+    this.core += ((holding ? 1 : 0) - this.core) * Math.min(1, 0.09 * step);
+    this.coreTurn += (0.025 + 0.035 * this.core) * step;
 
     for (const wave of this.waves) wave.radius += 9 * step;
     this.waves = this.waves.filter((w) => w.radius < 520 * w.power);
@@ -343,17 +378,11 @@ export class NeuralNetwork {
         n.joined = Math.max(0, n.joined - step / LEAVE_FRAMES);
         if (n.joined === 0) n.point = null;
       }
-      if (n.home && !n.member) {
-        const [dx, dy] = this.shortest(n, n.home);
-        n.vx += dx * RETURN_PULL * step;
-        n.vy += dy * RETURN_PULL * step;
-        // Ya llegó cerca de su lugar: sigue flotando libre.
-        if (Math.hypot(dx, dy) < 45 && Math.hypot(n.vx, n.vy) < 1) n.home = null;
-      }
       if (pointer.over && !n.member) {
         const [dx, dy] = this.shortest(n, pointer);
         const distance = Math.hypot(dx, dy) || 1;
         if (pointer.pressed && distance < this.reach) {
+          n.home = n.home || { x: n.x, y: n.y };
           // Todavía no se unió: el dedo la va trayendo, más fuerte cuanto más cerca está.
           // No pasa del borde de la figura, y si ya está completa queda flotando alrededor.
           const inside = distance < this.radius + 25;
@@ -369,6 +398,13 @@ export class NeuralNetwork {
           n.vy -= (dy / distance) * push;
         }
       }
+      if (n.home && !holding) {
+        const [dx, dy] = this.shortest(n, n.home);
+        n.vx += dx * RETURN_PULL * step;
+        n.vy += dy * RETURN_PULL * step;
+        // Ya llegó cerca de su lugar: sigue flotando libre.
+        if (Math.hypot(dx, dy) < 16 && Math.hypot(n.vx, n.vy) < 1) n.home = null;
+      }
 
       for (const wave of this.waves) {
         const dx = n.x - wave.x;
@@ -376,6 +412,7 @@ export class NeuralNetwork {
         const distance = Math.hypot(dx, dy) || 1;
         if (Math.abs(distance - wave.radius) < 14) {
           const strength = wave.power * (1 - wave.radius / (520 * wave.power));
+          n.home = n.home || { x: n.x, y: n.y };
           n.vx += (dx / distance) * strength * 0.9 * step;
           n.vy += (dy / distance) * strength * 0.9 * step;
           if (n.charge < 0.4 && Math.random() < 0.35) this.sendSignal(n, 2);
@@ -530,30 +567,36 @@ export class NeuralNetwork {
     }
 
     ctx.globalCompositeOperation = 'lighter';
-    if (pointer.over) this.drawPointer();
+    if (pointer.over || this.core > 0.02) this.drawPointer();
     ctx.globalCompositeOperation = 'source-over';
   }
 
   /** El cursor (o el dedo) es una neurona más: se conecta con las que tiene cerca. */
   drawPointer() {
-    const { ctx, pointer, neurons, sprites } = this;
+    const { ctx, pointer, neurons, sprites, core } = this;
+    // Con el mouse siempre queda una luz chica; con el dedo, solo mientras aprieta.
+    const mouse = pointer.over && !pointer.touch;
+    const seen = mouse ? 1 : core;
+    // Las líneas hacia las neuronas cercanas se apagan a medida que se arma la figura: las reemplazan sus aristas.
+    let strength = mouse ? 0.35 * (1 - core) : 0;
+    if (pointer.pressed) strength = (0.5 * seen) / (1 + this.size / 8);
     const reach = pointer.pressed ? this.reach : HOVER_RADIUS * 1.5;
     for (const n of neurons) {
       const distance = Math.hypot(n.x - pointer.x, n.y - pointer.y);
       if (distance > reach) continue;
-      this.line(n.x, n.y, pointer.x, pointer.y, this.colorOf(n), (1 - distance / reach) * (pointer.pressed ? 0.5 / (1 + this.size / 8) : 0.35), 1.2);
+      this.line(n.x, n.y, pointer.x, pointer.y, this.colorOf(n), (1 - distance / reach) * strength, 1.2);
     }
     const pulse = 1 + Math.sin(this.time * 0.12) * 0.12;
-    this.glow(sprites.violet, pointer.x, pointer.y, (pointer.pressed ? 80 : 28) * pulse, 0.5);
-    this.glow(sprites.cyan, pointer.x, pointer.y, (pointer.pressed ? 46 : 15) * pulse, pointer.pressed ? 0.85 : 0.7);
+    this.glow(sprites.violet, pointer.x, pointer.y, (28 + 52 * core) * pulse, 0.5 * seen);
+    this.glow(sprites.cyan, pointer.x, pointer.y, (15 + 31 * core) * pulse, (0.7 + 0.15 * core) * seen);
 
-    const ring = pointer.pressed ? 34 : 17;
-    ctx.strokeStyle = rgba(CYAN, 0.85);
+    const ring = (17 + 17 * core) * pulse;
+    ctx.strokeStyle = rgba(CYAN, 0.85 * seen);
     ctx.lineWidth = 1.5;
     for (let i = 0; i < 3; i++) {
-      const start = this.time * (pointer.pressed ? 0.06 : 0.025) + (i * TAU) / 3;
+      const start = this.coreTurn + (i * TAU) / 3;
       ctx.beginPath();
-      ctx.arc(pointer.x, pointer.y, ring * pulse, start, start + TAU / 5);
+      ctx.arc(pointer.x, pointer.y, ring, start, start + TAU / 5);
       ctx.stroke();
     }
   }
@@ -564,14 +607,20 @@ export class NeuralNetwork {
     return (a.x < 0 && b.x < 0) || (a.x > width && b.x > width) || (a.y < 0 && b.y < 0) || (a.y > height && b.y > height);
   }
 
-  /** Arista de la figura: une solo lugares vecinos, y la parte de atrás se ve más apagada. */
-  drawEdge(a, b, bond) {
+  /** Son vecinas en la figura. Las que se están soltando no se mezclan con las de una figura nueva. */
+  neighbors(a, b) {
+    if (a.member !== b.member || !a.point || !b.point) return false;
     const [ax, ay, az] = a.point;
     const [bx, by, bz] = b.point;
-    if (Math.hypot(ax - bx, ay - by, az - bz) > this.edgeLength) return;
+    return Math.hypot(ax - bx, ay - by, az - bz) <= Math.min(a.edge, b.edge);
+  }
+
+  /** Arista de la figura: une solo lugares vecinos, y la parte de atrás se ve más apagada. */
+  drawEdge(a, b, bond) {
+    if (!this.neighbors(a, b)) return;
     // Al soltarse, una pudo salir por el otro lado de la pantalla.
     if (Math.abs(a.x - b.x) > this.width / 2 || Math.abs(a.y - b.y) > this.height / 2) return;
-    const front = ((az + bz) / 2 + 1) / 2;
+    const front = ((a.point[2] + b.point[2]) / 2 + 1) / 2;
     const alpha = (0.1 + front * 0.6) * bond;
     this.line(a.x, a.y, b.x, b.y, tintColor((a.tint + b.tint) / 2), alpha, 0.7 + front * 0.9);
   }
