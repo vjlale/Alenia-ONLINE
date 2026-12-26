@@ -378,3 +378,32 @@
   .hub-btn__pulso { animation: none; opacity: 0; }
   .hub-btn__nucleo { animation: none; }
 }
+
+
+/* Señal de «tocá acá» sobre la red neuronal del Inicio */
+.touch-hint__ring {
+  animation: touch-hint-ring 2.6s ease-out infinite;
+}
+
+.touch-hint__ring--late {
+  animation-delay: 1.3s;
+}
+
+.touch-hint__hand {
+  animation: touch-hint-hand 2.6s ease-in-out infinite;
+}
+
+@keyframes touch-hint-ring {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+@keyframes touch-hint-hand {
+  0%, 30%, 100% { transform: scale(1); }
+  15% { transform: scale(0.86); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch-hint__ring,
+  .touch-hint__hand { animation: none; }
+}
