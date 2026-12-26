@@ -14,6 +14,32 @@ const HOVER_RADIUS = 130;
 const HOLD_RADIUS = 300;
 // Al mantener apretado, las neuronas giran a esta distancia del dedo y arman una bola de energía.
 const HOLD_ORBIT = 70;
+// Si se sigue apretando, la bola se va ordenando en una esfera que gira.
+const SPHERE_SLOTS = 36;
+const SPHERE_START = 35;
+const SPHERE_FRAMES = 150;
+const SPHERE_SPIN = 0.022;
+const SPHERE_TILT = 0.45;
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+/** Punto número `index` de una esfera de radio 1, repartidos parejo sobre la superficie. */
+function spherePoint(index) {
+  const y = 1 - ((index % SPHERE_SLOTS) + 0.5) * (2 / SPHERE_SLOTS);
+  const ring = Math.sqrt(1 - y * y);
+  const angle = index * GOLDEN_ANGLE;
+  return [Math.cos(angle) * ring, y, Math.sin(angle) * ring];
+}
+
+/** Gira un punto de la esfera y lo deja inclinado, para que se lea el volumen. */
+function spin([x, y, z], angle) {
+  const turnedX = x * Math.cos(angle) + z * Math.sin(angle);
+  const turnedZ = z * Math.cos(angle) - x * Math.sin(angle);
+  return [
+    turnedX,
+    y * Math.cos(SPHERE_TILT) - turnedZ * Math.sin(SPHERE_TILT),
+    y * Math.sin(SPHERE_TILT) + turnedZ * Math.cos(SPHERE_TILT),
+  ];
+}
 const MAX_SIGNALS = 90;
 
 const DOUBLE_PRESS_MS = 350;
@@ -55,6 +81,9 @@ export class NeuralNetwork {
     this.signals = [];
     this.waves = [];
     this.sparks = [];
+    this.held = 0;
+    this.sphere = 0;
+    this.sphereCount = 0;
     this.trail = [];
     this.lastPress = null;
     this.pointer = { x: 0, y: 0, over: false, pressed: false, touch: false };
@@ -80,6 +109,7 @@ export class NeuralNetwork {
     this.canvas.width = Math.round(width * this.dpr);
     this.canvas.height = Math.round(height * this.dpr);
     this.linkDistance = width < 768 ? 130 : 190;
+    this.sphereRadius = width < 768 ? 84 : 104;
 
     this.neurons.forEach((n) => {
       n.x *= scaleX;
@@ -135,6 +165,8 @@ export class NeuralNetwork {
     }
     this.lastPress = { x, y, at: now };
     this.pointer.pressed = true;
+    this.held = 0;
+    this.sphereCount = 0;
     this.fire(x, y, 0.7);
   }
 
@@ -200,6 +232,11 @@ export class NeuralNetwork {
   update(step) {
     this.time += step;
     const { pointer, width, height } = this;
+    // La esfera aparece de a poco: 0 al apretar, 1 cuando ya está armada.
+    if (pointer.pressed && pointer.over) this.held += step;
+    const forming = pointer.pressed ? Math.min(1, Math.max(0, (this.held - SPHERE_START) / SPHERE_FRAMES)) : 0;
+    const sphere = forming * forming * (3 - 2 * forming);
+    this.sphere = sphere;
 
     for (const wave of this.waves) wave.radius += 9 * step;
     this.waves = this.waves.filter((w) => w.radius < 520 * w.power);
@@ -217,6 +254,7 @@ export class NeuralNetwork {
     this.sparks = this.sparks.filter((spark) => spark.life > 0);
 
     for (const n of this.neurons) {
+      let front = 0;
       if (n.home) {
         const dx = n.home.x - n.x;
         const dy = n.home.y - n.y;
@@ -232,9 +270,18 @@ export class NeuralNetwork {
           // Al mantener apretado, las neuronas se acercan y giran alrededor del punto.
           const pull = 1 - distance / HOLD_RADIUS;
           const direction = distance > HOLD_ORBIT ? 1 : -1.4;
-          n.vx += ((dx / distance) * direction - (dy / distance) * 0.55) * pull * 0.5 * step;
-          n.vy += ((dy / distance) * direction + (dx / distance) * 0.55) * pull * 0.5 * step;
+          const loose = (1 - sphere * 0.85) * pull * 0.5 * step;
+          n.vx += ((dx / distance) * direction - (dy / distance) * 0.55) * loose;
+          n.vy += ((dy / distance) * direction + (dx / distance) * 0.55) * loose;
           n.charge = Math.max(n.charge, pull * 0.8);
+          // Cada neurona toma un lugar de la esfera y lo sigue mientras gira.
+          if (sphere > 0 && distance < HOLD_RADIUS * 0.75) {
+            if (n.slot === undefined) n.slot = this.sphereCount++;
+            const [sx, sy, sz] = spin(spherePoint(n.slot), this.time * SPHERE_SPIN);
+            n.vx += (pointer.x + sx * this.sphereRadius - n.x) * 0.035 * sphere * step;
+            n.vy += (pointer.y + sy * this.sphereRadius - n.y) * 0.035 * sphere * step;
+            front = sz * sphere;
+          }
         } else if (!pointer.pressed && distance < HOVER_RADIUS) {
           const push = (1 - distance / HOVER_RADIUS) * 0.3 * step;
           n.vx -= (dx / distance) * push;
@@ -271,6 +318,9 @@ export class NeuralNetwork {
         n.vy *= -0.5;
       }
       n.charge *= 0.965 ** step;
+      // Qué tan adelante (1) o atrás (-1) está en la esfera: adelante se ve más grande.
+      n.front = front;
+      if (!pointer.pressed) n.slot = undefined;
     }
 
     // Aunque nadie la toque, la red "piensa": cada tanto sale una señal nueva.
@@ -388,9 +438,9 @@ export class NeuralNetwork {
     // Los puntos van encima, con color pleno: sumar luces los volvería blancos.
     ctx.globalCompositeOperation = 'source-over';
     for (const n of neurons) {
-      ctx.fillStyle = rgba(this.colorOf(n), 0.6 + n.depth * 0.4);
+      ctx.fillStyle = rgba(this.colorOf(n), (0.6 + n.depth * 0.4) * (1 + Math.min(0, n.front || 0) * 0.45));
       ctx.beginPath();
-      ctx.arc(n.x, n.y, n.radius * (1 + n.charge * 0.5), 0, TAU);
+      ctx.arc(n.x, n.y, n.radius * (1 + n.charge * 0.5) * (1 + (n.front || 0) * 0.45), 0, TAU);
       ctx.fill();
     }
 
@@ -408,6 +458,7 @@ export class NeuralNetwork {
       if (distance > reach) continue;
       this.line(n.x, n.y, pointer.x, pointer.y, this.colorOf(n), (1 - distance / reach) * (pointer.pressed ? 0.6 : 0.35), 1.2);
     }
+    if (pointer.pressed && this.sphere > 0) this.drawSphere();
     const pulse = 1 + Math.sin(this.time * 0.12) * 0.12;
     this.glow(sprites.violet, pointer.x, pointer.y, (pointer.pressed ? 80 : 28) * pulse, 0.5);
     this.glow(sprites.cyan, pointer.x, pointer.y, (pointer.pressed ? 46 : 15) * pulse, pointer.pressed ? 0.85 : 0.7);
@@ -421,5 +472,30 @@ export class NeuralNetwork {
       ctx.arc(pointer.x, pointer.y, ring * pulse, start, start + TAU / 5);
       ctx.stroke();
     }
+  }
+
+  /** Meridianos y paralelos muy finos: dan el volumen de la esfera sin sumar brillo. */
+  drawSphere() {
+    const { ctx, pointer, sphereRadius: radius } = this;
+    const angle = this.time * SPHERE_SPIN;
+    const STEPS = 48;
+    const ring = (pointAt, tint) => {
+      for (let i = 0; i < STEPS; i++) {
+        const [x1, y1, z1] = spin(pointAt((i / STEPS) * TAU), angle);
+        const [x2, y2] = spin(pointAt(((i + 1) / STEPS) * TAU), angle);
+        // La mitad de atrás se ve más apagada que la de adelante.
+        const alpha = (0.07 + (z1 + 1) * 0.1) * this.sphere;
+        this.line(pointer.x + x1 * radius, pointer.y + y1 * radius, pointer.x + x2 * radius, pointer.y + y2 * radius, tintColor(tint), alpha, 1);
+      }
+    };
+    for (let m = 0; m < 3; m++) {
+      const turn = (m * Math.PI) / 3;
+      ring((t) => [Math.sin(t) * Math.cos(turn), Math.cos(t), Math.sin(t) * Math.sin(turn)], m / 2);
+    }
+    for (const height of [-0.55, 0, 0.55]) {
+      const wide = Math.sqrt(1 - height * height);
+      ring((t) => [Math.cos(t) * wide, height, Math.sin(t) * wide], 0.5 + height * 0.6);
+    }
+    ctx.lineWidth = 1;
   }
 }
