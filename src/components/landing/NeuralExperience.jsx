@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Pointer } from 'lucide-react';
 import { NeuralNetwork } from '../../lib/NeuralNetwork';
 import { useNeuralPointer } from '../../hooks/useNeuralPointer';
 
@@ -67,6 +67,16 @@ export default function NeuralExperience({ nextId }) {
     };
   }, [reduceMotion]);
 
+  // Hasta el primer toque, del centro sale cada tanto una onda suave: muestra que la red responde.
+  useEffect(() => {
+    if (touched || reduceMotion) return undefined;
+    const demo = setInterval(() => {
+      const network = networkRef.current;
+      if (network && !document.hidden) network.fire(network.width / 2, network.height * 0.42, 0.45);
+    }, 2600);
+    return () => clearInterval(demo);
+  }, [touched, reduceMotion]);
+
   const goNext = () => {
     document.getElementById(nextId)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   };
@@ -79,6 +89,24 @@ export default function NeuralExperience({ nextId }) {
       className="relative h-[calc(100svh-4rem)] min-h-[420px] w-full cursor-none touch-manipulation select-none overflow-hidden bg-[radial-gradient(ellipse_at_center,#0b1030_0%,#04050d_60%,#000_100%)] [-webkit-touch-callout:none]"
     >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+
+      {/* Señal de «tocá acá»: se va con el primer toque. */}
+      <div
+        className={`pointer-events-none absolute left-1/2 top-[42%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-3 transition-opacity duration-700 ${
+          touched || reduceMotion ? 'opacity-0' : 'opacity-100'
+        }`}
+        aria-hidden="true"
+      >
+        <span className="relative flex h-16 w-16 items-center justify-center">
+          <span className="touch-hint__ring absolute inset-0 rounded-full border border-cyan-300/70" />
+          <span className="touch-hint__ring touch-hint__ring--late absolute inset-0 rounded-full border border-cyan-300/70" />
+          <span className="absolute inset-0 rounded-full border border-white/25 bg-black/30" />
+          <Pointer className="touch-hint__hand relative h-6 w-6 text-white/90" />
+        </span>
+        <span className="text-xs font-semibold uppercase tracking-[0.25em] text-white/75 [text-shadow:0_1px_8px_#000]">
+          Tocá
+        </span>
+      </div>
 
       {/* --cookie-banner-height la define CookieBanner: así el aviso no tapa el botón. */}
       <div
