@@ -7,7 +7,7 @@ const MOVE_TOLERANCE = 8;
 
 /**
  * Conecta el mouse y el dedo con la red neuronal.
- * - Mouse: moverlo empuja las neuronas; mantener apretado las atrae y, de a poco, arman formas simples.
+ * - Mouse: moverlo empuja las neuronas; mantener apretado las atrae y arman una bola de energía.
  * - Doble clic o doble toque: explosión que aleja las neuronas cercanas (la detecta la red).
  * - Dedo: tocar enciende la red; apoyar y arrastrar (o deslizar de costado) la lleva.
  *   Deslizar rápido hacia arriba o abajo mueve la página, para no dejar a nadie atrapado.
@@ -57,7 +57,10 @@ export function useNeuralPointer(areaRef, networkRef, onInteract) {
         return;
       }
       const [finger] = e.touches;
-      touch = { x: finger.clientX, y: finger.clientY, since: e.timeStamp, captured: false };
+      const started = { x: finger.clientX, y: finger.clientY, since: e.timeStamp, captured: false };
+      touch = started;
+      // Con el dedo quieto ya se arma la bola: la señal de «tocá» no tiene que quedar encima.
+      setTimeout(() => touch === started && onInteract(), HOLD_MS);
       moveTo(finger, true);
       networkRef.current?.press();
     };
