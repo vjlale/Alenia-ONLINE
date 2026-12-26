@@ -44,13 +44,13 @@ export default defineConfig({
             if (id.includes('Home') || id.includes('Contact') || id.includes('NotFound')) {
               return 'pages-core';
             }
-            if (id.includes('Services') || id.includes('SolucionLevels') || id.includes('ServiceDetail')) {
+            if (id.includes('SolucionLevels') || id.includes('ServiceDetail')) {
               return 'pages-services';
             }
             if (id.includes('Blog')) {
               return 'pages-blog';
             }
-            if (id.includes('Apps')) {
+            if (id.includes('Desarrollos')) {
               return 'pages-apps';
             }
           }

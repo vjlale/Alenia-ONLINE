@@ -17,8 +17,7 @@ Datos clave:
 
 - [ALENIA HUB](https://aleniahub.com/soluciones/hub): soluciones de automatización a medida con hardware, software e IA, con preguntas frecuentes.
 - [Caso LaIA](https://aleniahub.com/casos/laia): cómo se desarrolló una lavandería 24 h sin personal, con datos reales.
-- [Webs y apps a medida](https://aleniahub.com/soluciones/digitales): trabajos hechos en detalle, precios y preguntas frecuentes.
-- [Apps de ALENIA](https://aleniahub.com/apps)
+- [Desarrollos](https://aleniahub.com/desarrollos): webs, tiendas, apps y sistemas. Trabajos hechos en detalle, apps propias listas para usar, precios y preguntas frecuentes.
 - [Contacto](https://aleniahub.com/contacto)
 
 ## Notas

@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { OTROS_TRABAJOS, TRABAJOS } from '../../data/trabajos';
 import TrabajoLink from './TrabajoLink';
 
-/** Trabajos de ALENIA en corto: tres con imagen y el resto en una lista. Lo usan el Inicio y /soluciones. */
+/** Trabajos de ALENIA en corto: tres con imagen y el resto en una lista. Lo usa el Inicio. */
 export default function TrabajosResumen() {
   return (
     <div>

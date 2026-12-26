@@ -20,9 +20,8 @@ const Footer = () => {
 
   const quickLinks = [
     { name: 'Inicio', href: '/' },
-    { name: 'Soluciones', href: '/soluciones' },
-    { name: 'Apps', href: '/apps' },
-    { name: 'Hecho a medida', href: '/apps#a-medida' },
+    { name: 'Desarrollos', href: '/desarrollos' },
+    { name: 'ALENIA HUB', href: '/soluciones/hub' },
     { name: 'Blog', href: '/blog' },
     { name: 'Contacto', href: '/contacto' }
   ]
@@ -30,9 +29,10 @@ const Footer = () => {
   const services = [
     { name: 'ALENIA HUB: automatización de máquinas', href: '/soluciones/hub' },
     { name: 'Cobros y accesos con QR', href: '/soluciones/hub' },
-    { name: 'Webs y apps a medida', href: '/soluciones/digitales' },
-    { name: 'Desarrollo Web', href: '/soluciones/desarrollo-web' },
-    { name: 'Caso real: LaIA', href: '/casos/laia' }
+    { name: 'Planes de webs', href: '/soluciones/desarrollo-web' },
+    { name: 'Caso real: LaIA', href: '/casos/laia' },
+    { name: 'Kontrol Pro', href: 'https://kontrolpro.app/' },
+    { name: 'Match Padel', href: 'https://www.appmatchpadel.com/landing' }
   ]
 
   const social = [
@@ -122,6 +122,7 @@ const Footer = () => {
                   <motion.div whileHover={{ x: 4 }}>
                     <a
                       href={service.href}
+                      {...(service.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       className="text-alenia-light/70 hover:text-alenia-primary transition-colors text-sm flex items-center group"
                     >
                       <ArrowRight className="w-3 h-3 mr-2 opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-1" />

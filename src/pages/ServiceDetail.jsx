@@ -95,7 +95,7 @@ export default function ServiceDetail() {
             </Helmet>
             <div className="container mx-auto px-6">
                 <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-                    <Link to="/soluciones" className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition-colors mb-8">
+                    <Link to="/#soluciones" className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition-colors mb-8">
                         <ArrowLeft className="w-5 h-5" />
                         Volver a todas las soluciones
                     </Link>

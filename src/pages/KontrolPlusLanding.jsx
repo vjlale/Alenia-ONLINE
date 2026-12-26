@@ -321,7 +321,7 @@ export default function KontrolPlusLanding() {
           <section className="mb-24 grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
             <ScrollReveal direction="up">
               <div>
-                <Link to="/apps" className="mb-8 flex w-fit items-center gap-2 text-sm text-[#00ccff] hover:text-white">
+                <Link to="/desarrollos#apps" className="mb-8 flex w-fit items-center gap-2 text-sm text-[#00ccff] hover:text-white">
                   ← Ver todas las apps
                 </Link>
                 <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#00ff88]/40 bg-[#00ff88]/10 px-3 py-1 text-xs font-semibold text-[#00ff88]">
@@ -517,7 +517,7 @@ export default function KontrolPlusLanding() {
             <ScrollReveal>
               <p className="mt-8 text-center text-sm text-slate-400">
                 ¿Querés manejar el negocio desde el celular, con asistente por WhatsApp?{' '}
-                <Link to="/apps" className="inline-flex items-center gap-1 font-semibold text-[#00ccff] hover:text-white">
+                <Link to="/desarrollos#kontrol-pro" className="inline-flex items-center gap-1 font-semibold text-[#00ccff] hover:text-white">
                   Conocé Kontrol Pro <ArrowRight className="h-4 w-4" />
                 </Link>
               </p>

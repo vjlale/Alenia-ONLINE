@@ -1,6 +1,6 @@
 /*
  * Catálogo unificado de /apps (2026-11-26).
- * Reemplaza a src/data/appsCatalog.js: /desarrollos-ia se unió a /apps y ahora redirige a /apps#a-medida.
+ * Reemplaza a src/data/appsCatalog.js: lo muestra /desarrollos (productos en #apps y casosAMedida en #a-medida).
  * Las apps destacadas (tarjetas grandes con galería y planes) siguen en src/pages/Apps.jsx.
  *
  * Campos de cada ítem:

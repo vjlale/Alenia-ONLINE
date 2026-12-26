@@ -127,7 +127,7 @@ const HOME_FAQ = [
   },
 ]
 
-const DIGITALES_FAQ = [
+const DESARROLLOS_FAQ = [
   PRECIO_WEB_FAQ,
   {
     q: '¿Cuánto tarda en estar lista una web?',
@@ -147,7 +147,7 @@ export const FAQS = {
   home: HOME_FAQ,
   hub: HUB_FAQ,
   laia: LAIA_FAQ,
-  digitales: DIGITALES_FAQ,
+  desarrollos: DESARROLLOS_FAQ,
 }
 
 /**
@@ -170,8 +170,7 @@ export const SEO_PAGES = [
     ],
     links: [
       ['/soluciones/hub', 'ALENIA HUB'],
-      ['/soluciones/digitales', 'Webs y apps a medida'],
-      ['/apps', 'Apps listas para usar'],
+      ['/desarrollos', 'Desarrollos: webs, tiendas, apps y sistemas'],
       ['/casos/laia', 'Caso real: LaIA'],
       ['/contacto', 'Contacto'],
     ],
@@ -223,57 +222,30 @@ export const SEO_PAGES = [
     schemaType: 'Article',
   },
   {
-    path: '/soluciones',
-    title: 'Soluciones | ALENIA - Automatización a medida, webs y apps',
+    path: '/desarrollos',
+    title: 'Desarrollos: webs, tiendas, apps y sistemas | ALENIA',
     description:
-      'Dos formas de trabajar con ALENIA: ALENIA HUB para que tu local o tus máquinas funcionen solos, y webs, tiendas y sistemas a medida.',
-    h1: 'Soluciones de ALENIA',
+      'Webs desde USD 149, tiendas online, sistemas a medida y apps listas para usar. Mirá por dentro LaIA, Kontrol Pro, Match Padel y lo que hicimos para clientes.',
+    h1: 'Webs, tiendas, apps y sistemas para tu negocio',
     summary:
-      'Hay dos formas de trabajar con ALENIA. ALENIA HUB automatiza locales, máquinas y procesos con hardware y software. Webs y apps a medida resuelve lo que pasa en una pantalla: que te encuentren, vender por internet u ordenar tu negocio.',
-    points: ['ALENIA HUB: automatización a medida', 'Webs desde USD 149', 'Tiendas online, apps y sistemas a medida'],
-    trabajos: 'resumen',
-    links: [
-      ['/soluciones/hub', 'ALENIA HUB'],
-      ['/soluciones/digitales', 'Apps y webs'],
-    ],
-  },
-  {
-    path: '/soluciones/digitales',
-    title: 'Webs, tiendas y apps a medida | Trabajos hechos | ALENIA',
-    description:
-      'Webs desde USD 149, tiendas online, apps y sistemas a medida. Mirá por dentro los trabajos que hicimos: qué problema había, qué hicimos y cómo quedó.',
-    h1: 'Webs y apps hechas para cómo trabajás',
-    summary:
-      'ALENIA hace webs, tiendas online, apps y sistemas de gestión a medida para negocios de Argentina. Las webs arrancan en USD 149; las tiendas, apps y sistemas se cotizan según el proyecto. Se paga una vez y no hay cuota mensual.',
+      'ALENIA hace webs, tiendas online, apps y sistemas de gestión a medida para negocios de Argentina, y tiene apps propias listas para usar. Las webs arrancan en USD 149; las tiendas, apps y sistemas a medida se cotizan según el proyecto, se pagan una vez y no tienen cuota mensual. Las apps propias tienen su plan.',
     points: [
       'Web: para que te encuentren y te escriban',
       'Tienda online: catálogo, carrito y cobro con Mercado Pago',
       'App o sistema propio: turnos, stock, presupuestos y empleados en un solo lugar',
+      'Apps listas para usar: Kontrol Pro, Match Padel, StageLab, i-Streem y E-pix',
     ],
     links: [
       ['/soluciones/desarrollo-web', 'Planes de webs'],
-      ['/apps', 'Apps listas para usar'],
+      ['/apps/i-streem', 'i-Streem'],
+      ['/play-padel', 'Match Padel'],
+      ['/kontrol-plus', 'Kontrol+, gratis para Windows'],
       ['/contacto', 'Contanos tu proyecto'],
     ],
-    faq: DIGITALES_FAQ,
+    faq: DESARROLLOS_FAQ,
     trabajos: 'detalle',
     schemaType: 'Service',
-    service: { name: 'Webs y apps a medida', serviceType: 'Desarrollo de webs, tiendas online, apps y sistemas a medida' },
-  },
-  {
-    path: '/apps',
-    title: 'Apps y desarrollos de ALENIA',
-    description:
-      'Apps creadas por ALENIA (Kontrol Pro, StageLab, Match Padel, i-Streem, E-pix y más) y software a medida para clientes de distintos rubros.',
-    h1: 'Apps y desarrollos de ALENIA',
-    summary:
-      'Productos propios que ya están funcionando: Kontrol Pro (ventas y stock), StageLab, Match Padel, i-Streem (cámara del celular a la PC) y E-pix. Además, más productos (como LiveVote, votación en vivo para eventos), otros en beta y desarrollos hechos a medida para clientes.',
-    points: ['Kontrol Pro', 'StageLab', 'Match Padel', 'i-Streem', 'E-pix'],
-    links: [
-      ['/kontrol-plus', 'Kontrol+'],
-      ['/play-padel', 'Match Padel'],
-      ['/apps/i-streem', 'i-Streem'],
-    ],
+    service: { name: 'Desarrollos a medida', serviceType: 'Desarrollo de webs, tiendas online, apps y sistemas a medida' },
   },
   {
     path: '/automatizaciones',
@@ -339,7 +311,7 @@ export const SEO_PAGES = [
     h1: 'Calculadora de ROI',
     summary:
       'Herramienta gratis para saber si una inversión rindió. Ingresás lo que invertiste y lo que generó, y te muestra el porcentaje de retorno y la ganancia o pérdida en pesos.',
-    links: [['/apps', 'Todas las apps']],
+    links: [['/desarrollos', 'Todos los desarrollos']],
   },
   {
     path: '/apps/simulador-automatizaciones',
@@ -349,7 +321,7 @@ export const SEO_PAGES = [
     h1: 'Simulador de Automatización',
     summary:
       'Elegí un ejemplo y mirá cada paso: un lavado que arranca solo con QR, una compra en una máquina vending o la entrada a un local sin llaves.',
-    links: [['/apps', 'Todas las apps'], ['/soluciones/hub', 'ALENIA HUB']],
+    links: [['/desarrollos', 'Todos los desarrollos'], ['/soluciones/hub', 'ALENIA HUB']],
   },
   {
     path: '/apps/picshop',
@@ -357,7 +329,7 @@ export const SEO_PAGES = [
     description: 'PicShop AI Studio es el editor de imágenes con inteligencia artificial de ALENIA. Se usa desde el navegador.',
     h1: 'PicShop AI Studio',
     summary: 'Editor de imágenes con inteligencia artificial de ALENIA, para usar desde el navegador.',
-    links: [['/apps', 'Todas las apps']],
+    links: [['/desarrollos', 'Todos los desarrollos']],
   },
   {
     path: '/politica-privacidad',

@@ -73,7 +73,7 @@ function Tira({ imagenes }) {
 }
 
 /** Un trabajo contado completo: problema, qué hicimos y cómo quedó, con sus pantallas reales. */
-export default function TrabajoDetalle({ trabajo, invertido = false }) {
+export default function TrabajoDetalle({ trabajo, invertido = false, onVerPlanes }) {
   const { id, nombre, tipo, problema, hicimos, resultado, href, cta, color, imagenes, video, enTira } = trabajo;
 
   return (
@@ -102,13 +102,25 @@ export default function TrabajoDetalle({ trabajo, invertido = false }) {
         </ul>
         <h4 className="mt-5 font-bold text-white">Cómo quedó</h4>
         <p className="mt-1 text-white/80">{resultado}</p>
-        <TrabajoLink
-          href={href}
-          className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/25 px-5 font-semibold text-white transition-colors hover:bg-white/10"
-        >
-          {cta}
-          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-        </TrabajoLink>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <TrabajoLink
+            href={href}
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/25 px-5 font-semibold text-white transition-colors hover:bg-white/10"
+          >
+            {cta}
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </TrabajoLink>
+          {onVerPlanes && (
+            <button
+              type="button"
+              onClick={onVerPlanes}
+              className="inline-flex min-h-[48px] items-center rounded-xl px-5 font-semibold text-slate-950 transition-opacity hover:opacity-90"
+              style={{ backgroundColor: color }}
+            >
+              Ver planes
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );

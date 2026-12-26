@@ -53,7 +53,7 @@ const HERO = {
   body:
     'Hardware, software e IA diseñados para tu negocio. No vendemos un paquete armado: partimos de tu idea y construimos lo que hace falta para que funcione sola.',
   primaryCta: 'Contanos tu desafío',
-  secondaryCta: 'Ver webs y apps',
+  secondaryCta: 'Ver desarrollos',
 }
 
 const SIMULATION = {
@@ -197,7 +197,7 @@ export default function SolucionesHub() {
       <div className="container mx-auto px-6">
         <ScrollReveal direction="up">
           <Link
-            to="/soluciones"
+            to="/#soluciones"
             className="inline-flex items-center gap-2 text-alenia-primary hover:text-alenia-secondary text-sm font-medium mb-10 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -232,7 +232,7 @@ export default function SolucionesHub() {
                   <ArrowRight className="w-5 h-5" />
                 </MotionLink>
                 <Link
-                  to="/soluciones/digitales"
+                  to="/desarrollos"
                   className="inline-flex items-center justify-center gap-2 border border-white/20 text-white hover:bg-white/5 font-semibold px-8 py-4 rounded-xl transition-colors"
                 >
                   {HERO.secondaryCta}
@@ -486,7 +486,7 @@ export default function SolucionesHub() {
                 <ArrowRight className="w-5 h-5" />
               </MotionLink>
               <Link
-                to="/soluciones"
+                to="/#soluciones"
                 className="inline-flex items-center justify-center gap-2 border border-white/20 text-white hover:bg-white/5 font-semibold px-8 py-3 rounded-xl transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />

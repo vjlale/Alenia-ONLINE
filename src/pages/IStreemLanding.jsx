@@ -272,11 +272,11 @@ export default function IStreemLanding() {
               transition={{ duration: 0.6 }}
             >
               <Link
-                to="/apps"
+                to="/desarrollos#apps"
                 className="group mb-10 inline-flex items-center gap-2 text-sm text-white/50 transition-colors hover:text-white"
               >
                 <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                Volver a Apps
+                Volver a Desarrollos
               </Link>
             </motion.div>
 

@@ -1,5 +1,5 @@
 // Trabajos de ALENIA contados en detalle. Una sola fuente para:
-// - Inicio (resumen), /soluciones (tira) y /soluciones/digitales (detalle completo).
+// - Inicio (resumen) y /desarrollos (detalle completo).
 // - El HTML estático que leen los buscadores y las IA (scripts/prerender-seo.mjs).
 //
 // Reglas: solo datos verificables y capturas reales. Los desarrollos para clientes van
@@ -90,9 +90,9 @@ export const TRABAJOS = [
 
 // Otros productos propios: van en chico, con link a su página o a su ficha.
 export const OTROS_TRABAJOS = [
-  { nombre: 'StageLab', texto: 'Diseño de shows en 3D desde el navegador: luces, pantallas y escenario.', href: '/apps' },
+  { nombre: 'StageLab', texto: 'Diseño de shows en 3D desde el navegador: luces, pantallas y escenario.', href: '/desarrollos#apps' },
   { nombre: 'i-Streem', texto: 'La cámara del iPhone en la computadora, en vivo, para shows y transmisiones.', href: '/apps/i-streem' },
-  { nombre: 'E-pix', texto: 'Fotos de productos listas para vender, editadas con IA.', href: '/apps' },
+  { nombre: 'E-pix', texto: 'Fotos de productos listas para vender, editadas con IA.', href: '/desarrollos#apps' },
 ];
 
 // Con qué necesidad llega la persona y qué le hacemos. Los precios son los de /soluciones/desarrollo-web.

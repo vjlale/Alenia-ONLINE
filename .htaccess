@@ -18,8 +18,10 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # ------------------------------------------------------------
 RewriteRule ^blog/(marketing-digital-con-ia|email-marketing-con-ia)/?$ /blog [L,R=301]
 
-# /desarrollos-ia se unió al catálogo de /apps (2026-11-26)
-RewriteRule ^desarrollos-ia/?$ /apps#a-medida [L,R=301,NE]
+# Apps y Webs y apps se unieron en /desarrollos; /soluciones es un bloque del inicio (2026-12-26)
+RewriteRule ^desarrollos-ia/?$ /desarrollos#a-medida [L,R=301,NE]
+RewriteRule ^(apps|soluciones/digitales|soluciones/desarrollo-apps)/?$ /desarrollos [L,R=301]
+RewriteRule ^soluciones/?$ /#soluciones [L,R=301,NE]
 
 # ------------------------------------------------------------
 # 2) Fallback SPA de la sub-app /e-pix (tiene su propio index)
