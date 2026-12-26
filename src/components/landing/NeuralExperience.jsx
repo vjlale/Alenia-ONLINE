@@ -75,6 +75,7 @@ export default function NeuralExperience({ nextId }) {
     <section
       ref={areaRef}
       aria-label="Red neuronal interactiva"
+      data-own-pointer
       className="relative h-[calc(100svh-4rem)] min-h-[420px] w-full cursor-none touch-manipulation select-none overflow-hidden bg-[radial-gradient(ellipse_at_center,#0b1030_0%,#04050d_60%,#000_100%)] [-webkit-touch-callout:none]"
     >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
@@ -89,7 +90,7 @@ export default function NeuralExperience({ nextId }) {
             touched || reduceMotion ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          Así se conectan las neuronas, y así aprende la IA. Mantené apretado y arrastrá para armar formas, o tocá dos veces seguidas.
+          Así se conectan las neuronas, y así aprende la IA. Mantené apretado y arrastrá, o tocá dos veces seguidas.
         </p>
         <button
           type="button"

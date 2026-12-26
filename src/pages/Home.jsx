@@ -126,7 +126,7 @@ export default function Home() {
       <NeuralExperience nextId="contenido-principal" />
 
       <section className="relative overflow-hidden bg-black">
-        <NodeNetworkBackground particleCount={60} maxConnectionDistance={180} />
+        <NodeNetworkBackground />
         <div className="container relative z-10 mx-auto space-y-24 px-6 py-20">
 
           {/* Qué hace ALENIA: el texto que antes tapaba la animación */}

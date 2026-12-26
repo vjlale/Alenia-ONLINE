@@ -1,159 +1,77 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { Node } from '../../lib/Node';
-import { AnimationController } from '../../lib/AnimationController';
+import { NeuralNetwork } from '../../lib/NeuralNetwork';
 
-const NODE_COLOR = 'hsl(180, 90%, 50%)';
+const FRAME_MS = 1000 / 60;
+const DESKTOP = '(min-width: 768px)';
 
 /**
- * Canvas con nodos que se conectan entre sí. No interactivo.
- * Para usar como fondo en la sección oscura del Home.
+ * Fondo de la sección oscura del Inicio: la misma red neuronal de la primera pantalla,
+ * sin interacción y más tenue, para que el texto se lea bien. Ocupa una pantalla y
+ * acompaña mientras se baja por la sección. Solo en pantallas grandes.
  */
-export default function NodeNetworkBackground({
-  particleCount = 60,
-  maxConnectionDistance = 180,
-  className = '',
-}) {
-  const canvasRef = useRef(null);
+export default function NodeNetworkBackground({ density = 1.25, className = '' }) {
   const containerRef = useRef(null);
-  const nodesRef = useRef([]);
-  const animationFrameRef = useRef(null);
-  const [isInitialized, setIsInitialized] = useState(false);
-  const [shouldRender, setShouldRender] = useState(true);
-
-  const prefersReducedMotion = useReducedMotion();
-  const reduceMotion = prefersReducedMotion ?? (typeof window !== 'undefined' && AnimationController.shouldReduceMotion());
+  const canvasRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const [desktop, setDesktop] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (window.innerWidth < 768) {
-      setShouldRender(false);
-      return;
-    }
-    if (reduceMotion) {
-      setShouldRender(false);
-      return;
-    }
-  }, [reduceMotion]);
+    const query = window.matchMedia(DESKTOP);
+    const check = () => setDesktop(query.matches);
+    check();
+    query.addEventListener('change', check);
+    return () => query.removeEventListener('change', check);
+  }, []);
+
+  const shouldRender = desktop && !reduceMotion;
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const container = containerRef.current;
-    if (!canvas || !container || !shouldRender) return;
+    if (!shouldRender || !canvas?.getContext('2d')) return undefined;
+    const network = new NeuralNetwork(canvas, { density });
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const dpr = AnimationController.getDevicePixelRatio();
-
-    const initCanvas = () => {
-      const rect = container.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
-      canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
-
-      const count = AnimationController.getOptimalNodeCount(particleCount);
-      nodesRef.current = Array.from({ length: count }, () =>
-        new Node(rect.width, rect.height, NODE_COLOR)
-      );
-      setIsInitialized(true);
+    let frame = null;
+    let last = 0;
+    const animate = (now) => {
+      const step = last ? Math.min((now - last) / FRAME_MS, 3) : 1;
+      last = now;
+      network.update(step);
+      network.draw();
+      frame = requestAnimationFrame(animate);
+    };
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      last = 0;
     };
 
-    initCanvas();
+    const onResize = new ResizeObserver(() => {
+      network.resize();
+      network.draw();
+    });
+    onResize.observe(canvas);
 
-    const handleResize = () => {
-      const rect = container.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
-      canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
-      nodesRef.current.forEach((node) => {
-        node.updateBoundaries(rect.width, rect.height);
-      });
-    };
-
-    const resizeObserver = new ResizeObserver(handleResize);
-    resizeObserver.observe(container);
+    // Fuera de la pantalla no se anima, para no gastar batería.
+    const visibility = new IntersectionObserver(([entry]) => {
+      stop();
+      if (entry.isIntersecting) frame = requestAnimationFrame(animate);
+    });
+    visibility.observe(containerRef.current);
 
     return () => {
-      resizeObserver.disconnect();
+      stop();
+      onResize.disconnect();
+      visibility.disconnect();
     };
-  }, [particleCount, maxConnectionDistance, shouldRender]);
+  }, [shouldRender, density]);
 
-  useEffect(() => {
-    if (!isInitialized || !shouldRender) return;
-
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const animate = () => {
-      const container = containerRef.current;
-      if (!container) return;
-      const rect = container.getBoundingClientRect();
-      ctx.clearRect(0, 0, rect.width, rect.height);
-
-      const nodes = nodesRef.current;
-
-      for (let i = 0; i < nodes.length; i++) {
-        const node = nodes[i];
-        node.update();
-
-        for (let j = i + 1; j < nodes.length; j++) {
-          const other = nodes[j];
-          const distance = node.distanceTo(other);
-          if (distance >= maxConnectionDistance) continue;
-
-          const baseOpacity = (1 - distance / maxConnectionDistance) * 0.5;
-          if (baseOpacity <= 0.05) continue;
-
-          const g = ctx.createLinearGradient(node.x, node.y, other.x, other.y);
-          g.addColorStop(0, `hsla(280, 90%, 60%, ${baseOpacity})`);
-          g.addColorStop(0.5, `hsla(260, 85%, 55%, ${baseOpacity})`);
-          g.addColorStop(1, `hsla(180, 90%, 50%, ${baseOpacity})`);
-          ctx.beginPath();
-          ctx.moveTo(node.x, node.y);
-          ctx.lineTo(other.x, other.y);
-          ctx.strokeStyle = g;
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-        }
-
-        node.draw(ctx);
-      }
-
-      animationFrameRef.current = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
-  }, [isInitialized, maxConnectionDistance, shouldRender]);
-
-  if (!shouldRender) {
-    return null;
-  }
+  if (!shouldRender) return null;
 
   return (
-    <div
-      ref={containerRef}
-      className={`absolute inset-0 w-full min-h-full pointer-events-none ${className}`}
-      aria-hidden="true"
-    >
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 w-full h-full"
-        style={{ background: '#000' }}
-      />
+    <div ref={containerRef} className={`pointer-events-none absolute inset-0 ${className}`} aria-hidden="true">
+      <div className="sticky top-16 h-[calc(100vh-4rem)] w-full">
+        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full opacity-60" />
+      </div>
     </div>
   );
 }

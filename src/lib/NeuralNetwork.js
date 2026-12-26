@@ -7,8 +7,8 @@ const TAU = Math.PI * 2;
 const CYAN = [0, 225, 255];
 const VIOLET = [150, 60, 255];
 const MAGENTA = [255, 20, 190];
-// Verde flúor: las señales que van y vienen, y las neuronas que se encienden.
-const NEON = [70, 255, 40];
+// Celeste suave: las señales que van y vienen, y las neuronas que se encienden.
+const SPARK = [140, 225, 255];
 
 const HOVER_RADIUS = 130;
 const HOLD_RADIUS = 300;
@@ -24,13 +24,14 @@ const RETURN_PULL = 0.0004;
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const rgba = (color, alpha) => `rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
 
-// Formas que arman las neuronas al mantener apretado y arrastrar. Cambian cada SHAPE_EVERY píxeles.
-// Cada una es la lista de vértices (ángulo en vueltas, radio de 0 a 1); null es un círculo.
+// Al mantener apretado, las neuronas más cercanas se van acomodando, de a poco, en formas simples.
+// Cada forma es la lista de vértices (ángulo en vueltas, radio de 0 a 1); null es un círculo.
 const polygon = (sides) => Array.from({ length: sides }, (_, i) => [i / sides, 1]);
-const SHAPES = [null, polygon(3), polygon(4), Array.from({ length: 10 }, (_, i) => [i / 10, i % 2 ? 0.45 : 1]), polygon(6)];
-const SHAPE_EVERY = 230;
-const SHAPE_MAX_NEURONS = 26;
-const SHAPE_CLEARANCE = 210;
+const SHAPES = [null, polygon(6), polygon(4), polygon(3)];
+// Cuánto dura cada forma (en cuadros de 1/60 s) y qué parte de ese tiempo se usa para pasar a la siguiente.
+const SHAPE_FRAMES = 210;
+const SHAPE_BLEND = 0.45;
+const SHAPE_MAX_NEURONS = 18;
 
 /** Punto del contorno de una forma, con t de 0 a 1 a lo largo del borde. */
 function shapePoint(shape, t, rotation) {
@@ -68,15 +69,18 @@ function glowSprite(color) {
 }
 
 export class NeuralNetwork {
-  constructor(canvas) {
+  /** `density` sube o baja la cantidad de neuronas (1 es la de la primera pantalla). */
+  constructor(canvas, { density = 1 } = {}) {
     this.canvas = canvas;
+    this.density = density;
     this.ctx = canvas.getContext('2d');
     this.neurons = [];
     this.signals = [];
     this.waves = [];
     this.sparks = [];
     this.members = [];
-    this.dragged = 0;
+    this.held = 0;
+    this.trail = [];
     this.lastPress = null;
     this.pointer = { x: 0, y: 0, over: false, pressed: false, touch: false };
     this.time = 0;
@@ -85,7 +89,7 @@ export class NeuralNetwork {
       cyan: glowSprite(CYAN),
       violet: glowSprite(VIOLET),
       magenta: glowSprite(MAGENTA),
-      neon: glowSprite(NEON),
+      spark: glowSprite(SPARK),
     };
     this.resize();
   }
@@ -101,13 +105,14 @@ export class NeuralNetwork {
     this.canvas.width = Math.round(width * this.dpr);
     this.canvas.height = Math.round(height * this.dpr);
     this.linkDistance = width < 768 ? 130 : 190;
+    this.shapeSize = width < 768 ? 88 : 120;
 
     this.neurons.forEach((n) => {
       n.x *= scaleX;
       n.y *= scaleY;
       n.home = null;
     });
-    const count = Math.round(Math.min(130, Math.max(48, (width * height) / 8500)));
+    const count = Math.round(Math.min(130, Math.max(48, (width * height) / 8500)) * this.density);
     while (this.neurons.length < count) this.neurons.push(this.createNeuron());
     if (this.neurons.length > count) {
       this.neurons.length = count;
@@ -138,7 +143,11 @@ export class NeuralNetwork {
   /* ------------------------------ Interacción ------------------------------ */
 
   movePointer(x, y, touch = false) {
-    if (this.pointer.pressed) this.dragged += Math.hypot(x - this.pointer.x, y - this.pointer.y);
+    // Al arrastrar queda una estela que se apaga sola.
+    if (this.pointer.pressed) {
+      this.trail.push({ x, y, life: 1 });
+      if (this.trail.length > 60) this.trail.shift();
+    }
     Object.assign(this.pointer, { x, y, over: true, touch });
   }
 
@@ -153,7 +162,7 @@ export class NeuralNetwork {
     }
     this.lastPress = { x, y, at: now };
     this.pointer.pressed = true;
-    this.dragged = 0;
+    this.held = 0;
     this.members = [];
     this.fire(x, y, 0.7);
   }
@@ -219,12 +228,13 @@ export class NeuralNetwork {
     this.signals.push({ from, to, progress: 0, hops });
   }
 
-  /** Mientras se mantiene apretado, las neuronas cercanas se acomodan sobre el contorno de una forma. */
+  /** Mientras se mantiene apretado, las neuronas más cercanas se acercan suavemente al contorno de una forma. */
   updateShape(step) {
     const { pointer, members } = this;
+    this.held += step;
     if (members.length < SHAPE_MAX_NEURONS) {
       const joined = this.neurons
-        .filter((n) => !members.includes(n) && Math.hypot(n.x - pointer.x, n.y - pointer.y) < HOLD_RADIUS * 0.75)
+        .filter((n) => !members.includes(n) && Math.hypot(n.x - pointer.x, n.y - pointer.y) < HOLD_RADIUS * 0.6)
         .sort((a, b) => Math.hypot(a.x - pointer.x, a.y - pointer.y) - Math.hypot(b.x - pointer.x, b.y - pointer.y))
         .slice(0, SHAPE_MAX_NEURONS - members.length);
       if (joined.length) {
@@ -233,16 +243,22 @@ export class NeuralNetwork {
         members.sort((a, b) => Math.atan2(a.y - pointer.y, a.x - pointer.x) - Math.atan2(b.y - pointer.y, b.x - pointer.x));
       }
     }
-    const shape = SHAPES[Math.floor(this.dragged / SHAPE_EVERY) % SHAPES.length];
-    const size = this.width < 768 ? 82 : 110;
-    const rotation = this.time * 0.008;
+    // Una forma se va transformando en la siguiente, sin saltos.
+    const phase = this.held / SHAPE_FRAMES;
+    const current = SHAPES[Math.floor(phase) % SHAPES.length];
+    const next = SHAPES[(Math.floor(phase) + 1) % SHAPES.length];
+    const t = Math.max(0, (phase % 1) - (1 - SHAPE_BLEND)) / SHAPE_BLEND;
+    const blend = t * t * (3 - 2 * t);
+    const size = this.shapeSize;
+    const rotation = this.time * 0.012;
+    // Al principio casi no se nota; la forma aparece de a poco.
+    const grip = Math.min(1, this.held / 90) * 0.02;
     members.forEach((n, i) => {
-      const [px, py] = shapePoint(shape, i / members.length, rotation);
-      n.vx += (pointer.x + px * size - n.x) * 0.035 * step;
-      n.vy += (pointer.y + py * size - n.y) * 0.035 * step;
-      n.vx *= 0.86 ** step;
-      n.vy *= 0.86 ** step;
-      n.charge = Math.max(n.charge, 0.75);
+      const [x1, y1] = shapePoint(current, i / members.length, rotation);
+      const [x2, y2] = shapePoint(next, i / members.length, rotation);
+      n.vx += (pointer.x + (x1 + (x2 - x1) * blend) * size - n.x) * grip * step;
+      n.vy += (pointer.y + (y1 + (y2 - y1) * blend) * size - n.y) * grip * step;
+      n.charge = Math.max(n.charge, 0.35);
     });
   }
 
@@ -253,6 +269,9 @@ export class NeuralNetwork {
 
     for (const wave of this.waves) wave.radius += 9 * step;
     this.waves = this.waves.filter((w) => w.radius < 520 * w.power);
+
+    for (const point of this.trail) point.life -= 0.028 * step;
+    this.trail = this.trail.filter((point) => point.life > 0);
 
     for (const spark of this.sparks) {
       spark.x += spark.vx * step;
@@ -277,11 +296,14 @@ export class NeuralNetwork {
         const distance = Math.hypot(dx, dy) || 1;
         if (this.members.includes(n)) {
           // La lleva la forma (updateShape).
-        } else if (pointer.pressed && distance < SHAPE_CLEARANCE) {
-          // Las que no entran en la forma se corren, para que el dibujo quede limpio.
-          const push = (1 - distance / SHAPE_CLEARANCE) * 1.2 * step;
-          n.vx -= (dx / distance) * push;
-          n.vy -= (dy / distance) * push;
+        } else if (pointer.pressed && distance < HOLD_RADIUS) {
+          // Al mantener apretado, las neuronas se acercan y giran alrededor del punto.
+          // Giran por fuera de la forma, para no amontonarse en el centro.
+          const pull = 1 - distance / HOLD_RADIUS;
+          const direction = distance > this.shapeSize + 45 ? 1 : -1.4;
+          n.vx += ((dx / distance) * direction - (dy / distance) * 0.55) * pull * 0.5 * step;
+          n.vy += ((dy / distance) * direction + (dx / distance) * 0.55) * pull * 0.5 * step;
+          n.charge = Math.max(n.charge, pull * 0.45);
         } else if (!pointer.pressed && distance < HOVER_RADIUS) {
           const push = (1 - distance / HOVER_RADIUS) * 0.3 * step;
           n.vx -= (dx / distance) * push;
@@ -342,7 +364,7 @@ export class NeuralNetwork {
   /* --------------------------------- Dibujo -------------------------------- */
 
   colorOf(neuron) {
-    return mix(tintColor(neuron.tint), NEON, neuron.charge * 0.85);
+    return mix(tintColor(neuron.tint), SPARK, neuron.charge * 0.85);
   }
 
   line(x1, y1, x2, y2, color, alpha, width) {
@@ -372,7 +394,7 @@ export class NeuralNetwork {
       const a = neurons[i];
       for (let j = i + 1; j < neurons.length; j++) {
         const b = neurons[j];
-        // Dentro de una forma solo se dibuja el contorno: tantas líneas juntas la volverían una mancha blanca.
+        // Dentro de una forma solo se dibuja el contorno, para que se llegue a leer.
         if (inShape.has(a) && inShape.has(b)) continue;
         const dx = a.x - b.x;
         const dy = a.y - b.y;
@@ -387,13 +409,26 @@ export class NeuralNetwork {
       }
     }
 
+    // Cada señal deja una estela que se va apagando hacia atrás.
+    ctx.lineCap = 'round';
     for (const { from, to, progress } of this.signals) {
       const x = from.x + (to.x - from.x) * progress;
       const y = from.y + (to.y - from.y) * progress;
-      const tail = Math.max(0, progress - 0.3);
-      this.line(from.x + (to.x - from.x) * tail, from.y + (to.y - from.y) * tail, x, y, NEON, 0.95, 2);
-      this.glow(sprites.neon, x, y, 7, 0.8);
+      const tail = Math.max(0, progress - 0.55);
+      const tailX = from.x + (to.x - from.x) * tail;
+      const tailY = from.y + (to.y - from.y) * tail;
+      const trail = ctx.createLinearGradient(tailX, tailY, x, y);
+      trail.addColorStop(0, rgba(SPARK, 0));
+      trail.addColorStop(1, rgba(SPARK, 0.75));
+      ctx.strokeStyle = trail;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(tailX, tailY);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      this.glow(sprites.spark, x, y, 8, 0.7);
     }
+    ctx.lineCap = 'butt';
 
     for (const wave of this.waves) {
       const fade = 1 - wave.radius / (520 * wave.power);
@@ -404,21 +439,27 @@ export class NeuralNetwork {
       ctx.stroke();
     }
 
+    for (let i = 1; i < this.trail.length; i++) {
+      const from = this.trail[i - 1];
+      const to = this.trail[i];
+      this.line(from.x, from.y, to.x, to.y, tintColor(i / this.trail.length), to.life * 0.4, 1 + to.life * 2);
+    }
+
     // El contorno de la forma que se está armando.
     this.members.forEach((n, i) => {
       const next = this.members[(i + 1) % this.members.length];
-      if (this.members.length > 2) this.line(n.x, n.y, next.x, next.y, NEON, 0.8, 1.8);
+      if (this.members.length > 2) this.line(n.x, n.y, next.x, next.y, tintColor((n.tint + next.tint) / 2), 0.4, 1.1);
     });
 
     for (const spark of this.sparks) {
-      const color = spark.tint > 0.5 ? NEON : tintColor(spark.tint * 2);
+      const color = spark.tint > 0.5 ? SPARK : tintColor(spark.tint * 2);
       this.line(spark.x - spark.vx * 2.5, spark.y - spark.vy * 2.5, spark.x, spark.y, color, spark.life, 2);
     }
 
     for (const n of neurons) {
       const breath = 0.85 + Math.sin(this.time * 0.03 + n.phase) * 0.15;
       const base = n.tint < 0.33 ? sprites.cyan : n.tint < 0.67 ? sprites.violet : sprites.magenta;
-      const sprite = n.charge > 0.5 ? sprites.neon : base;
+      const sprite = n.charge > 0.5 ? sprites.spark : base;
       this.glow(sprite, n.x, n.y, n.radius * (3.6 + n.charge * 2.4) * breath, 0.4 * n.depth + n.charge * 0.25);
     }
 
@@ -439,14 +480,14 @@ export class NeuralNetwork {
   /** El cursor (o el dedo) es una neurona más: se conecta con las que tiene cerca. */
   drawPointer() {
     const { ctx, pointer, neurons, sprites } = this;
-    const reach = HOVER_RADIUS * 1.5;
-    for (const n of pointer.pressed ? [] : neurons) {
+    const reach = pointer.pressed ? HOLD_RADIUS * 0.8 : HOVER_RADIUS * 1.5;
+    for (const n of neurons) {
       const distance = Math.hypot(n.x - pointer.x, n.y - pointer.y);
       if (distance > reach) continue;
-      this.line(n.x, n.y, pointer.x, pointer.y, this.colorOf(n), (1 - distance / reach) * 0.35, 1.2);
+      this.line(n.x, n.y, pointer.x, pointer.y, this.colorOf(n), (1 - distance / reach) * (pointer.pressed ? 0.22 : 0.35), 1.2);
     }
     const pulse = 1 + Math.sin(this.time * 0.12) * 0.12;
-    this.glow(sprites.violet, pointer.x, pointer.y, (pointer.pressed ? 70 : 28) * pulse, 0.5);
+    this.glow(sprites.violet, pointer.x, pointer.y, (pointer.pressed ? 50 : 28) * pulse, pointer.pressed ? 0.35 : 0.5);
     this.glow(sprites.cyan, pointer.x, pointer.y, (pointer.pressed ? 38 : 15) * pulse, 0.7);
 
     const ring = pointer.pressed ? 34 : 17;
