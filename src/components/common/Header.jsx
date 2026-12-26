@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Cpu, Github, Linkedin, Instagram } from 'lucide-react'
+import { ArrowLeft, Menu, X, Cpu, Github, Linkedin, Instagram } from 'lucide-react'
 import { BRAND_LOGOS } from '../../config/brand'
 import TrabajoLink from './TrabajoLink'
 
@@ -59,6 +59,10 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
+
+  // Vuelve a la página anterior del sitio; si se entró directo a esta página, va al inicio.
+  const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
@@ -84,25 +88,38 @@ const Header = () => {
     >
       <nav className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-            <Link to="/" className="flex items-center space-x-2" aria-label="Ir a inicio - ALENIA">
-              <img
-                src={BRAND_LOGOS.lockupFull}
-                alt="ALENIA"
-                className="hidden min-[400px]:block h-10 w-auto max-w-[220px] object-contain object-left"
-                width={220}
-                height={110}
-              />
-              <img
-                src={BRAND_LOGOS.lockupText}
-                alt="ALENIA"
-                className="min-[400px]:hidden h-9 w-auto max-w-[200px] object-contain object-left"
-                width={200}
-                height={50}
-              />
-            </Link>
-          </motion.div>
+          <div className="flex items-center gap-1">
+            {location.pathname !== '/' && (
+              <button
+                type="button"
+                onClick={goBack}
+                aria-label="Volver"
+                title="Volver"
+                className="focus-ring -ml-3 flex h-11 w-11 items-center justify-center rounded text-brand-accent"
+              >
+                <ArrowLeft className="h-6 w-6" aria-hidden="true" />
+              </button>
+            )}
+            {/* Logo */}
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Link to="/" className="flex items-center space-x-2" aria-label="Ir a inicio - ALENIA">
+                <img
+                  src={BRAND_LOGOS.lockupFull}
+                  alt="ALENIA"
+                  className="hidden min-[400px]:block h-10 w-auto max-w-[220px] object-contain object-left"
+                  width={220}
+                  height={110}
+                />
+                <img
+                  src={BRAND_LOGOS.lockupText}
+                  alt="ALENIA"
+                  className="min-[400px]:hidden h-9 w-auto max-w-[200px] object-contain object-left"
+                  width={200}
+                  height={50}
+                />
+              </Link>
+            </motion.div>
+          </div>
 
           {/* Navegación de escritorio */}
           <div className="hidden lg:flex items-center gap-3 xl:gap-5">
@@ -160,7 +177,7 @@ const Header = () => {
           <div className="lg:hidden">
             <motion.button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-brand-accent focus-ring"
+              className="focus-ring -mr-2 flex h-11 w-11 items-center justify-center text-brand-accent"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}

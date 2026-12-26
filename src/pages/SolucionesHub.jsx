@@ -500,7 +500,8 @@ export default function SolucionesHub() {
       {/* Modal de bienvenida */}
       <AnimatePresence>
         {isIntroOpen && (
-          <div className="fixed inset-0 z-[150] flex items-center justify-center px-4">
+          // Debajo del encabezado: el menú y el botón de volver quedan siempre a mano.
+          <div className="fixed inset-x-0 bottom-0 top-16 z-40 flex items-center justify-center overflow-y-auto px-4 py-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
