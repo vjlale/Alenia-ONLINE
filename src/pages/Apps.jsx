@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   Rocket,
@@ -12,10 +12,6 @@ import {
   Calculator,
   Bot,
   Trophy,
-  LayoutGrid,
-  Briefcase,
-  PartyPopper,
-  Wand2,
 } from 'lucide-react';
 import ScrollReveal from '../components/common/ScrollReveal';
 import AppShowcaseCard from '../components/apps/AppShowcaseCard';
@@ -33,18 +29,10 @@ import { OG_IMAGE, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '../config/brand';
 // 2026-11-26: catálogo unificado. /desarrollos-ia se sumó acá (estantes "Más productos" y "Hecho a medida",
 // datos en src/data/catalogo.js). Encabezado más bajo, el caso LaIA va después del catálogo,
 // captura real de Kontrol Pro y link a la web de E-pix.
+// 2026-12-26: sin filtros ni atajos (pedido del usuario: no se usaban).
 // 2026-12-24: LiveVote pasó de las destacadas a "Más productos" (src/data/catalogo.js): se sigue ofreciendo, con menos protagonismo.
 
 const CANONICAL_URL = 'https://aleniahub.com/apps';
-
-// Filtros del catálogo. Cada app declara en `filters` a cuáles pertenece.
-const CATEGORY_FILTERS = [
-  { id: 'todas', label: 'Todas', icon: LayoutGrid },
-  { id: 'gestion', label: 'Gestión', icon: Briefcase },
-  { id: 'eventos', label: 'Eventos y shows', icon: PartyPopper },
-  { id: 'deporte', label: 'Deporte', icon: Trophy },
-  { id: 'ia', label: 'IA y contenido', icon: Wand2 },
-];
 
 /*
  * Apps propias de la startup.
@@ -52,7 +40,6 @@ const CATEGORY_FILTERS = [
  * - featured: tarjeta a todo el ancho con galería automática. showFeaturedBadge: muestra el sello "Destacada".
  * - audience: fila "Ideal para" (todas las apps la tienen, junto con platforms).
  * Campos nuevos (2026-11-14):
- * - filters: ids de CATEGORY_FILTERS.
  * - priceLabel: texto del badge de precio con el monto (si falta, se usa `pricing`).
  * - gallery: strings o { src, fit: 'contain' } para imágenes que no deben recortarse.
  * - mockupType: 'phone' | 'poster' | 'desktop' (ventana de navegador, con mockupUrl y companionImage).
@@ -67,7 +54,6 @@ const apps = [
     description:
       'Gestión integral con un asistente de IA que te atiende por WhatsApp y Telegram. Ventas, finanzas, inventario, sueldos y logística: los cargás con un audio y el sistema hace el resto.',
     category: 'Gestión · IA',
-    filters: ['gestion', 'ia'],
     status: 'En producción',
     pricing: 'paid',
     priceLabel: 'Desde ARS $20.000/mes',
@@ -76,7 +62,13 @@ const apps = [
     audience: ['Comercios', 'Pymes', 'Negocios con stock y empleados'],
     logo: '/images/kontrol-pro/kontrol-pro-icon.webp',
     screenshot: '/images/kontrol-pro/landing-real.webp',
-    gallery: ['/images/kontrol-pro/landing-real.webp'],
+    gallery: [
+      '/images/kontrol-pro/landing-real.webp',
+      '/images/kontrol-pro/pantalla-dashboard.webp',
+      '/images/kontrol-pro/pantalla-ventas.webp',
+      '/images/kontrol-pro/pantalla-inventario.webp',
+      '/images/kontrol-pro/pantalla-calendario.webp',
+    ],
     mockupType: 'desktop',
     mockupUrl: 'kontrolpro.app',
     appUrl: 'https://kontrolpro.app/',
@@ -155,7 +147,6 @@ const apps = [
     description:
       'Estudio 3D en el navegador para diseñar shows: armás trusses, luces y pantallas LED en una sala con tus medidas, lo ves en modo show y lo recorrés en primera persona. Y si se lo pedís, una IA arma la escena por vos.',
     category: 'Eventos · 3D',
-    filters: ['eventos', 'ia'],
     status: 'En producción',
     pricing: 'freemium',
     priceLabel: 'Gratis, con plan Pro opcional',
@@ -210,7 +201,6 @@ const apps = [
     description:
       'Reservas, ligas y torneos, clases, perfil del club y novedades para tus jugadores. La seña se cobra con Mercado Pago y las métricas de ocupación y actividad quedan a la vista del club.',
     category: 'Deporte · Clubes',
-    filters: ['deporte', 'gestion'],
     status: 'En producción',
     platforms: ['Web instalable'],
     upcomingPlatforms: ['iOS', 'Android'],
@@ -241,7 +231,6 @@ const apps = [
     description:
       'Transmití desde tu iPhone a cualquier PC o Mac con baja latencia, multi-viewer, telemetría en vivo y Health Check pre-show. Integración directa con OBS y Resolume vía Spout/NDI. Pensada para VJs, streamers y producciones en vivo.',
     category: 'Broadcast · WebRTC',
-    filters: ['eventos', 'ia'],
     status: 'En producción',
     pricing: 'paid',
     priceLabel: 'USD 4/mes',
@@ -298,7 +287,6 @@ const apps = [
     description:
       'Convertí fotos simples de tus productos en imágenes profesionales listas para publicar. E-pix usa IA para reemplazar fondos, generar escenas lifestyle, aplicar filtros y crear variantes de beneficios en segundos. Pensada para tiendas online, catálogos y campañas.',
     category: 'IA · E-commerce',
-    filters: ['ia'],
     status: 'En producción',
     pricing: 'paid',
     priceLabel: 'Prueba gratis · Premium',
@@ -431,14 +419,6 @@ const freeTools = [
     link: '/apps/simulador-automatizaciones',
     timeToComplete: '20 min',
   },
-];
-
-// Atajos del encabezado a cada estante del catálogo.
-const SECTION_LINKS = [
-  { href: '#apps-destacadas', label: 'Apps destacadas', count: apps.length },
-  { href: '#productos', label: 'Más productos', count: productos.length },
-  { href: '#a-medida', label: 'Hecho a medida', count: casosAMedida.length },
-  { href: '#gratis', label: 'Gratis', count: freeTools.length },
 ];
 
 /*
@@ -630,7 +610,6 @@ function CaseStudyCard({ data }) {
 
 export default function Apps() {
   const [mouse, setMouse] = useState({ x: 50, y: 50 });
-  const [activeFilter, setActiveFilter] = useState('todas');
 
   useEffect(() => {
     const onMouseMove = (event) => {
@@ -653,21 +632,7 @@ export default function Apps() {
     return () => clearTimeout(timer);
   }, [location.hash]);
 
-  const filterCounts = useMemo(
-    () =>
-      Object.fromEntries(
-        CATEGORY_FILTERS.map((filter) => [
-          filter.id,
-          filter.id === 'todas' ? apps.length : apps.filter((app) => app.filters?.includes(filter.id)).length,
-        ])
-      ),
-    []
-  );
-
-  const rows = useMemo(() => {
-    const list = activeFilter === 'todas' ? apps : apps.filter((app) => app.filters?.includes(activeFilter));
-    return buildRows(list);
-  }, [activeFilter]);
+  const rows = useMemo(() => buildRows(apps), []);
 
   // La imagen de las tarjetas a todo el ancho alterna de lado.
   let fullIndex = 0;
@@ -761,25 +726,6 @@ export default function Apps() {
               Las apps que hicimos y vendemos, y el software a medida que construimos para clientes de distintos rubros.
               Probalas, pedí acceso a las que están en beta o contanos qué necesitás.
             </motion.p>
-
-            <motion.nav
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              aria-label="Secciones del catálogo"
-              className="mt-8 flex flex-wrap gap-2"
-            >
-              {SECTION_LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-4 text-sm font-medium text-white/80 transition-colors hover:border-alenia-primary/60 hover:text-white"
-                >
-                  {link.label}
-                  <span className="rounded-full bg-white/10 px-1.5 text-[11px] font-semibold text-white/70">{link.count}</span>
-                </a>
-              ))}
-            </motion.nav>
           </div>
         </section>
 
@@ -796,71 +742,25 @@ export default function Apps() {
                   Apps destacadas
                 </h2>
               </div>
-
-              <div
-                className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_82%,transparent)] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none]"
-                style={{ scrollbarWidth: 'none' }}
-                role="group"
-                aria-label="Filtrar apps por categoría"
-              >
-                {CATEGORY_FILTERS.map((filter) => {
-                  const Icon = filter.icon;
-                  const isActive = activeFilter === filter.id;
-                  return (
-                    <button
-                      key={filter.id}
-                      type="button"
-                      onClick={() => setActiveFilter(filter.id)}
-                      aria-pressed={isActive}
-                      className={
-                        'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-medium transition-colors sm:gap-2 sm:px-4 ' +
-                        (isActive
-                          ? 'border-alenia-primary/60 bg-alenia-primary/15 text-white'
-                          : 'border-white/10 bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white')
-                      }
-                    >
-                      <Icon className={'hidden h-4 w-4 sm:block ' + (isActive ? 'text-alenia-primary' : '')} />
-                      {filter.label}
-                      <span
-                        className={
-                          'rounded-full px-1.5 text-[11px] font-semibold ' +
-                          (isActive ? 'bg-alenia-primary/25 text-alenia-primary' : 'bg-white/10 text-white/50')
-                        }
-                      >
-                        {filterCounts[filter.id]}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeFilter}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.3 }}
-                className="flex flex-col gap-8"
-              >
-                {rows.map((row) => {
-                  if (row.type === 'full') {
-                    const app = row.items[0];
-                    const reverse = fullIndex % 2 === 1;
-                    fullIndex += 1;
-                    return <CatalogCard key={app.id} app={app} wide reverse={reverse} />;
-                  }
-                  return (
-                    <div key={row.items.map((app) => app.id).join('-')} className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-                      {row.items.map((app, index) => (
-                        <CatalogCard key={app.id} app={app} index={index} />
-                      ))}
-                    </div>
-                  );
-                })}
-              </motion.div>
-            </AnimatePresence>
+            <div className="flex flex-col gap-8">
+              {rows.map((row) => {
+                if (row.type === 'full') {
+                  const app = row.items[0];
+                  const reverse = fullIndex % 2 === 1;
+                  fullIndex += 1;
+                  return <CatalogCard key={app.id} app={app} wide reverse={reverse} />;
+                }
+                return (
+                  <div key={row.items.map((app) => app.id).join('-')} className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                    {row.items.map((app, index) => (
+                      <CatalogCard key={app.id} app={app} index={index} />
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
 

@@ -2,7 +2,7 @@ import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Search, Tag, Calendar, Clock, ArrowRight } from 'lucide-react';
 import { useState, useRef } from 'react';
-import { blogPosts, categories } from '../data/blogData';
+import { blogPosts } from '../data/blogData';
 import { Helmet } from 'react-helmet-async';
 import SmartImage from '../components/common/SmartImage';
 import ScrollReveal from '../components/common/ScrollReveal';
@@ -108,14 +108,11 @@ const BlogCard = ({ post, index }) => {
 };
 
 export default function Blog() {
-  const [selectedCategory, setSelectedCategory] = useState('Todos');
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredPosts = blogPosts.filter(post => {
-    const matchesCategory = selectedCategory === 'Todos' || post.category === selectedCategory;
-    const matchesSearch = post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         post.excerpt.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesCategory && matchesSearch;
+    const term = searchTerm.toLowerCase();
+    return post.title.toLowerCase().includes(term) || post.excerpt.toLowerCase().includes(term);
   });
 
   const featuredPost = blogPosts.find(post => post.featured);
@@ -166,27 +163,12 @@ export default function Blog() {
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-cyan-400 w-5 h-5" />
               <input
                 type="text"
+                aria-label="Buscar en el blog"
                 placeholder="Buscar artículos sobre IA, automatización, desarrollo..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-12 pr-4 py-4 bg-slate-800/50 text-white rounded-2xl border border-slate-700/50 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300 placeholder-slate-400"
               />
-            </div>
-            
-            {/* Filtros de categoría mejorados */}
-            <div className="flex flex-wrap gap-3 justify-center">
-              {categories.map((category) => (
-                <button
-                  key={category}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`px-6 py-3 rounded-xl text-sm font-bold transition-all duration-300 ${
-                    selectedCategory === category 
-                      ? 'bg-gradient-to-r from-cyan-500 to-purple-600 text-white shadow-lg shadow-cyan-500/25' 
-                      : 'bg-slate-800/50 text-slate-300 hover:bg-slate-700/50 hover:text-white border border-slate-700/50 hover:border-slate-600'
-                  }`}>
-                  {category}
-                </button>
-              ))}
             </div>
           </div>
         </motion.div>
@@ -256,7 +238,7 @@ export default function Blog() {
         {filteredPosts.length === 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-12 text-slate-400">
             <h3 className="text-2xl font-bold text-white mb-4">No se encontraron artículos</h3>
-            <p>Probá con otro filtro u otra palabra de búsqueda.</p>
+            <p>Probá con otra palabra de búsqueda.</p>
           </motion.div>
         )}
       </div>

@@ -1,7 +1,6 @@
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  Check,
   Cpu,
   Network,
   Smartphone,
@@ -10,11 +9,13 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { soluciones } from '../data/solucionesData';
 import ServiceFormModal from '../components/forms/ServiceFormModal';
 import ScrollReveal from '../components/common/ScrollReveal';
 import AnimatedGradient from '../components/common/AnimatedGradient';
+import Necesidades from '../components/common/Necesidades';
+import TrabajosResumen from '../components/common/TrabajosResumen';
 import { OG_IMAGE } from '../config/brand';
 
 const SEO_TITLE = 'Soluciones | ALENIA - Automatización a medida, apps y webs';
@@ -30,13 +31,6 @@ const hubModules = [
 ];
 
 const rubros = ['Locales que atienden solos', 'Equipos que se activan sin una persona', 'Atención con IA', 'Ideas que todavía no existen'];
-
-// Productos propios de ALENIA
-const productos = [
-  { name: 'Kontrol Pro', text: 'Gestión con asistente de IA por WhatsApp.', to: 'https://kontrolpro.app/' },
-  { name: 'Match Padel', text: 'App para jugadores y clubes de pádel.', to: '/play-padel' },
-  { name: 'i-Streem', text: 'Streaming en vivo del iPhone a cualquier PC.', to: '/apps/i-streem' },
-];
 
 function Services() {
   const [selectedService, setSelectedService] = useState(null);
@@ -75,7 +69,7 @@ function Services() {
         <ScrollReveal direction="up" delay={0.2}>
           <div className="text-center mb-16">
             <span className="inline-block mb-6 px-4 py-1.5 rounded-full text-sm font-semibold text-green-300 bg-green-500/10 ring-1 ring-green-400/30">
-              De la máquina al negocio conectado
+              Automatización, webs y apps
             </span>
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-extrabold mb-6">
               <AnimatedGradient
@@ -92,9 +86,8 @@ function Services() {
               </AnimatedGradient>
             </h1>
             <p className="text-xl text-alenia-light/80 max-w-3xl mx-auto leading-relaxed">
-              Unimos hardware y software para que tu negocio funcione solo: máquinas que se activan
-              al pagar, cobros digitales, accesos con QR y un panel para controlar todo. Y además
-              desarrollamos las apps, programas y webs que tu operación necesita.
+              Hay dos formas de trabajar con nosotros. Si querés que tu local o tus máquinas funcionen
+              solos, es ALENIA HUB. Si necesitás una web, una tienda o un sistema, son webs y apps a medida.
             </p>
           </div>
         </ScrollReveal>
@@ -185,52 +178,30 @@ function Services() {
           </section>
         </ScrollReveal>
 
-        {/* Servicios */}
-        <ScrollReveal direction="up" delay={0.2}>
-          <h2 id="servicios-heading" className="text-3xl md:text-4xl font-bold text-white text-center mb-10">
-            Qué hacemos
+        {/* Webs y apps: la otra línea, con el mismo peso que ALENIA HUB */}
+        <section aria-labelledby="digitales-heading" className="mb-20 rounded-3xl border-2 border-cyan-400/60 bg-slate-900/70 p-8 md:p-12">
+          <h2 id="digitales-heading" className="text-3xl md:text-4xl font-bold text-white">
+            Webs y apps a medida
           </h2>
-        </ScrollReveal>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-          {soluciones.map((solucion, index) => (
-            <ServiceCard key={solucion.id} servicio={solucion} index={index} onOpenForm={openServiceForm} />
-          ))}
-        </div>
+          <p className="mt-2 mb-8 max-w-2xl text-lg text-gray-300">
+            Si lo que necesitás pasa en una pantalla, es por acá. ¿Con cuál de estas te identificás?
+          </p>
+          <Necesidades />
+          <Link
+            to="/soluciones/digitales"
+            className="mt-8 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-400 to-cyan-500 hover:from-cyan-500 hover:to-cyan-600 text-black px-6 py-3 rounded-xl font-semibold transition-all"
+          >
+            Ver webs y apps que hicimos
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </section>
 
-        {/* Productos propios */}
-        <ScrollReveal direction="up" delay={0.2}>
-          <section className="mb-16">
-            <h2 className="text-2xl md:text-3xl font-bold text-white text-center mb-2">Productos propios</h2>
-            <p className="text-center text-gray-400 mb-8">Software que hicimos y usamos todos los días.</p>
-            <div className="grid sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
-              {productos.map((producto) => {
-                const isExternal = producto.to.startsWith('http');
-                const ProductLink = isExternal ? 'a' : Link;
-                const linkProps = isExternal
-                  ? { href: producto.to, target: '_blank', rel: 'noopener noreferrer' }
-                  : { to: producto.to };
-                return (
-                <ProductLink
-                  key={producto.name}
-                  {...linkProps}
-                  className="group rounded-xl bg-slate-800/60 border border-slate-700 hover:border-cyan-400/60 p-5 transition-colors"
-                >
-                  <h3 className="text-lg text-white font-semibold flex items-center justify-between">
-                    {producto.name}
-                    <ArrowRight className="w-4 h-4 text-cyan-400 group-hover:translate-x-1 transition-transform" />
-                  </h3>
-                  <p className="mt-1 text-sm text-gray-400">{producto.text}</p>
-                </ProductLink>
-                );
-              })}
-            </div>
-            <div className="text-center mt-6">
-              <Link to="/apps" className="text-cyan-300 hover:text-cyan-200 text-sm font-medium">
-                Ver catálogo de apps →
-              </Link>
-            </div>
-          </section>
-        </ScrollReveal>
+        <section aria-labelledby="trabajos-heading" className="mb-16">
+          <h2 id="trabajos-heading" className="text-3xl md:text-4xl font-bold text-white mb-8">
+            Lo que ya hicimos
+          </h2>
+          <TrabajosResumen />
+        </section>
 
         {/* Llamado final */}
         <ScrollReveal delay={0.4} direction="up">
@@ -265,128 +236,6 @@ function Services() {
         onSubmit={handleServiceFormSubmit}
       />
     </div>
-  );
-}
-
-const cardStyles = {
-  green: {
-    border: 'border-green-400',
-    glow: 'hover:shadow-[0_0_30px_rgba(34,197,94,0.4)]',
-    iconColor: 'text-green-400',
-    subtitleColor: 'text-green-300',
-    button: 'bg-gradient-to-r from-green-400 to-green-500 hover:from-green-500 hover:to-green-600 text-black',
-  },
-  blue: {
-    border: 'border-cyan-400',
-    glow: 'hover:shadow-[0_0_30px_rgba(34,211,238,0.4)]',
-    iconColor: 'text-cyan-400',
-    subtitleColor: 'text-cyan-300',
-    button: 'bg-gradient-to-r from-cyan-400 to-cyan-500 hover:from-cyan-500 hover:to-cyan-600 text-black',
-  },
-  orange: {
-    border: 'border-orange-400',
-    glow: 'hover:shadow-[0_0_30px_rgba(251,146,60,0.4)]',
-    iconColor: 'text-orange-400',
-    subtitleColor: 'text-orange-300',
-    button: 'bg-gradient-to-r from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600 text-black',
-  },
-};
-
-function ServiceCard({ servicio, index, onOpenForm }) {
-  const IconComponent = servicio.icon;
-  const cardRef = useRef(null);
-  const styles = cardStyles[servicio.color] || cardStyles.blue;
-
-  // Efecto 3D al mover el mouse
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const mouseXSpring = useSpring(x, { stiffness: 500, damping: 100 });
-  const mouseYSpring = useSpring(y, { stiffness: 500, damping: 100 });
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ['7.5deg', '-7.5deg']);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ['-7.5deg', '7.5deg']);
-
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    x.set((e.clientX - rect.left) / rect.width - 0.5);
-    y.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  return (
-    <ScrollReveal delay={index * 0.1} direction="up" className="h-full">
-      <motion.div
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        initial={{ opacity: 0, y: 50 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: index * 0.1 }}
-        whileHover={{ y: -12, scale: 1.02, transition: { duration: 0.3 } }}
-        style={{ rotateX, rotateY, transformStyle: 'preserve-3d', perspective: 1000 }}
-        className={`relative h-full glass-card-hover border-2 ${styles.border} ${styles.glow} rounded-2xl p-6 transition-all duration-300 group cursor-pointer card-hover-lift overflow-hidden`}
-      >
-        <div className="absolute inset-0 bg-gradient-animated opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col h-full">
-          <div className="flex justify-center mb-6">
-            <div className={`w-16 h-16 bg-slate-800 rounded-xl flex items-center justify-center border ${styles.border}`}>
-              <IconComponent className={`w-8 h-8 ${styles.iconColor}`} />
-            </div>
-          </div>
-
-          <h3 className="text-2xl font-bold text-white text-center mb-2">{servicio.nombre}</h3>
-          <p className={`text-lg font-semibold ${styles.subtitleColor} text-center mb-4`}>{servicio.subtitulo}</p>
-          <p className="text-gray-300 text-center mb-6 leading-relaxed">{servicio.descripcion}</p>
-
-          <div className="mb-8">
-            <h4 className="text-white font-semibold mb-4 text-sm">Incluye:</h4>
-            <div className="space-y-3">
-              {servicio.incluye.map((item) => (
-                <div key={item} className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
-                  <span className="text-gray-300 text-sm">{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Alto fijo del bloque de botones: así "Solicitar información" queda a la misma altura en todas las tarjetas */}
-          <div className="space-y-3 mt-auto min-h-[8.5rem]">
-            <button
-              type="button"
-              onClick={() => onOpenForm(servicio)}
-              className={`w-full ${styles.button} py-3 px-6 rounded-lg font-semibold transition-all duration-300 hover:shadow-lg flex items-center justify-center gap-2 group/btn`}
-            >
-              Solicitar información
-              <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
-            </button>
-
-            {servicio.niveles && (
-              <Link
-                to={`/soluciones/${servicio.categoria}`}
-                className="w-full border border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white py-2 px-4 rounded-lg font-medium transition-all duration-300 flex items-center justify-center gap-2 text-sm"
-              >
-                Ver planes
-              </Link>
-            )}
-
-            {servicio.link && (
-              <Link
-                to={servicio.link}
-                className="w-full text-center text-sm text-gray-400 hover:text-white transition-colors block"
-              >
-                {servicio.linkLabel || 'Ver más'} →
-              </Link>
-            )}
-          </div>
-        </div>
-      </motion.div>
-    </ScrollReveal>
   );
 }
 

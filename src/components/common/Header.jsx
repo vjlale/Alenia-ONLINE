@@ -14,7 +14,6 @@ const solucionesSub = [
 ]
 
 const navigation = [
-  { name: 'Inicio', href: '/' },
   { name: 'Soluciones', href: '/soluciones', sub: solucionesSub },
   { name: 'Apps', href: '/apps' },
   { name: 'Blog', href: '/blog' },
