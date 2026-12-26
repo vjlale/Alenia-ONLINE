@@ -1,103 +1,101 @@
 import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
-import useMousePosition from '../../hooks/useMousePosition';
 
+const CLICKABLE = 'a, button, [role="button"], label, select, summary';
+// La red neuronal del Inicio dibuja su propio puntero.
+const OWN_POINTER = '[data-own-pointer]';
+const RING_SPRING = { stiffness: 1400, damping: 60, mass: 0.4 };
+
+/**
+ * Adorno que acompaña al puntero del mouse: un punto que va pegado al puntero
+ * y un anillo que lo sigue de cerca. Solo en equipos con mouse.
+ */
 const CursorFollower = () => {
-  const { x, y } = useMousePosition();
-  const [isHovering, setIsHovering] = useState(false);
-  const [cursorType, setCursorType] = useState('default');
+  const [enabled, setEnabled] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [overLink, setOverLink] = useState(false);
+  const [pressed, setPressed] = useState(false);
 
-  const cursorX = useSpring(useMotionValue(0), {
-    stiffness: 500,
-    damping: 28
-  });
-  const cursorY = useSpring(useMotionValue(0), {
-    stiffness: 500,
-    damping: 28
-  });
+  // El punto no usa resorte: se mueve en el mismo instante que el mouse, sin volver a dibujar la página.
+  const x = useMotionValue(-100);
+  const y = useMotionValue(-100);
+  const ringX = useSpring(x, RING_SPRING);
+  const ringY = useSpring(y, RING_SPRING);
 
   useEffect(() => {
-    cursorX.set(x);
-    cursorY.set(y);
-  }, [x, y, cursorX, cursorY]);
-
-  useEffect(() => {
-    const handleMouseEnter = (e) => {
-      const target = e.target;
-      if (
-        target.tagName === 'A' ||
-        target.tagName === 'BUTTON' ||
-        target.closest('button') ||
-        target.closest('a') ||
-        target.closest('[role="button"]')
-      ) {
-        setIsHovering(true);
-        setCursorType('pointer');
-      } else if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
-        setIsHovering(true);
-        setCursorType('text');
-      } else {
-        setIsHovering(false);
-        setCursorType('default');
-      }
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const check = () => setEnabled(fine.matches && !calm.matches);
+    check();
+    fine.addEventListener('change', check);
+    calm.addEventListener('change', check);
+    return () => {
+      fine.removeEventListener('change', check);
+      calm.removeEventListener('change', check);
     };
-
-    document.addEventListener('mouseover', handleMouseEnter);
-    return () => document.removeEventListener('mouseover', handleMouseEnter);
   }, []);
 
-  // No mostrar en móviles o si el usuario prefiere menos movimiento
-  if (typeof window !== 'undefined') {
-    if (window.innerWidth < 768) {
-      return null;
-    }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return null;
-    }
-  }
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let first = true;
+    const handleMove = (e) => {
+      if (e.pointerType !== 'mouse') return;
+      x.set(e.clientX);
+      y.set(e.clientY);
+      if (first) {
+        // La primera vez el anillo aparece donde está el mouse, sin cruzar la pantalla.
+        ringX.jump(e.clientX);
+        ringY.jump(e.clientY);
+        first = false;
+      }
+      const target = e.target instanceof Element ? e.target : null;
+      setVisible(!target?.closest(OWN_POINTER));
+      setOverLink(Boolean(target?.closest(CLICKABLE)));
+    };
+    const handleDown = () => setPressed(true);
+    const handleUp = () => setPressed(false);
+    const handleLeave = () => setVisible(false);
+
+    window.addEventListener('pointermove', handleMove, { passive: true });
+    window.addEventListener('pointerdown', handleDown);
+    window.addEventListener('pointerup', handleUp);
+    document.documentElement.addEventListener('mouseleave', handleLeave);
+    return () => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerdown', handleDown);
+      window.removeEventListener('pointerup', handleUp);
+      document.documentElement.removeEventListener('mouseleave', handleLeave);
+    };
+  }, [enabled, x, y, ringX, ringY]);
+
+  if (!enabled) return null;
+
+  const ringScale = pressed ? 0.75 : overLink ? 1.45 : 1;
 
   return (
-    <>
-      {/* Cursor principal */}
+    <div aria-hidden="true" className={`transition-opacity duration-200 ${visible ? 'opacity-100' : 'opacity-0'}`}>
+      {/* Anillo: sigue al puntero de cerca y se agranda sobre lo que se puede tocar */}
       <motion.div
-        className="fixed top-0 left-0 w-6 h-6 pointer-events-none z-[10000] mix-blend-difference"
-        style={{
-          x: cursorX,
-          y: cursorY,
-          translateX: '-50%',
-          translateY: '-50%'
-        }}
+        className="pointer-events-none fixed left-0 top-0 z-[10000] -ml-4 -mt-4 h-8 w-8"
+        style={{ x: ringX, y: ringY }}
       >
         <motion.div
-          className="w-full h-full rounded-full border-2 border-alenia-primary"
+          className="h-full w-full rounded-full border-[1.5px] border-cyan-300/70 shadow-[0_0_10px_rgba(0,225,255,0.35)]"
           animate={{
-            scale: isHovering ? 1.5 : 1,
-            opacity: isHovering ? 0.8 : 0.6
+            scale: ringScale,
+            borderColor: overLink ? 'rgba(255, 20, 190, 0.85)' : 'rgba(103, 232, 249, 0.7)',
+            backgroundColor: overLink ? 'rgba(255, 20, 190, 0.08)' : 'rgba(0, 0, 0, 0)',
           }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.15 }}
         />
       </motion.div>
 
-      {/* Cursor follower (trail) */}
+      {/* Punto: va pegado al puntero */}
       <motion.div
-        className="fixed top-0 left-0 w-3 h-3 pointer-events-none z-[9999] mix-blend-difference"
-        style={{
-          x: cursorX,
-          y: cursorY,
-          translateX: '-50%',
-          translateY: '-50%'
-        }}
-      >
-        <motion.div
-          className="w-full h-full rounded-full bg-alenia-primary"
-          animate={{
-            scale: isHovering ? 2 : 1,
-            opacity: isHovering ? 0.6 : 0.4
-          }}
-          transition={{ duration: 0.3, delay: 0.05 }}
-        />
-      </motion.div>
-    </>
+        className="pointer-events-none fixed left-0 top-0 z-[10000] -ml-[3px] -mt-[3px] h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(0,225,255,0.9)]"
+        style={{ x, y }}
+      />
+    </div>
   );
 };
 

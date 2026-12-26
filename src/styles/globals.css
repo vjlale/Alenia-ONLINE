@@ -314,3 +314,67 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+
+/* Botón ALENIA HUB del menú: borde cian-magenta y señales que recorren la red de neuronas */
+.hub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 38px;
+  padding: 0.25rem 0.875rem 0.25rem 0.625rem;
+  border: 1.5px solid transparent;
+  border-radius: 9999px;
+  background:
+    linear-gradient(100deg, #06262b, #260a2c) padding-box,
+    linear-gradient(100deg, #00ffe7, #ff00ea) border-box;
+  color: #00ffe7;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  box-shadow: 0 0 12px rgba(0, 255, 231, 0.3);
+  transition: box-shadow 0.25s ease;
+}
+
+.hub-btn span {
+  color: #fff;
+}
+
+.hub-btn--active {
+  box-shadow: 0 0 18px rgba(0, 255, 231, 0.6);
+}
+
+@media (hover: hover) {
+  .hub-btn:hover {
+    box-shadow: 0 0 20px rgba(0, 255, 231, 0.55), 0 0 28px rgba(255, 0, 234, 0.35);
+  }
+}
+
+.hub-btn__pulso {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 22 200;
+  stroke-dashoffset: 24;
+  animation: hub-pulso 2.6s linear infinite;
+}
+
+.hub-btn__nucleo {
+  transform-origin: 16px 12px;
+  animation: hub-nucleo 2.6s ease-in-out infinite;
+}
+
+@keyframes hub-pulso {
+  0% { stroke-dashoffset: 24; }
+  35%, 100% { stroke-dashoffset: -102; }
+}
+
+@keyframes hub-nucleo {
+  0%, 20%, 60%, 100% { transform: scale(1); }
+  35% { transform: scale(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-btn__pulso { animation: none; opacity: 0; }
+  .hub-btn__nucleo { animation: none; }
+}

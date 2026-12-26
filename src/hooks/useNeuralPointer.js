@@ -7,7 +7,8 @@ const MOVE_TOLERANCE = 8;
 
 /**
  * Conecta el mouse y el dedo con la red neuronal.
- * - Mouse: moverlo empuja las neuronas; mantener apretado las atrae.
+ * - Mouse: moverlo empuja las neuronas; mantener apretado las atrae y, de a poco, arman formas simples.
+ * - Doble clic o doble toque: explosión que aleja las neuronas cercanas (la detecta la red).
  * - Dedo: tocar enciende la red; apoyar y arrastrar (o deslizar de costado) la lleva.
  *   Deslizar rápido hacia arriba o abajo mueve la página, para no dejar a nadie atrapado.
  */

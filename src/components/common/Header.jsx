@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, Menu, X, Cpu, Github, Linkedin, Instagram } from 'lucide-react'
+import { ArrowLeft, Menu, X, Github, Linkedin, Instagram } from 'lucide-react'
 import { BRAND_LOGOS } from '../../config/brand'
+import HubButton from './HubButton'
 import TrabajoLink from './TrabajoLink'
 
-// Menú corto a propósito (2026-12-26): Desarrollos, Contacto y el botón ALENIA HUB.
+// Menú corto a propósito (2026-12-26): primero el botón ALENIA HUB, después Desarrollos y Contacto.
 // Al inicio se va con el logo; el Blog está en el pie. Los productos van solo con su logo, sin el nombre escrito.
 const navigation = [
   { name: 'Desarrollos', href: '/desarrollos' },
@@ -123,6 +124,7 @@ const Header = () => {
 
           {/* Navegación de escritorio */}
           <div className="hidden lg:flex items-center gap-3 xl:gap-5">
+            <HubButton className="mr-1" />
             {navigation.map((item) => {
               const isActive = location.pathname === item.href
               return (
@@ -145,32 +147,21 @@ const Header = () => {
             <ProductLogos className="flex items-center gap-2" imgClassName="h-8" />
           </div>
 
-          {/* Redes y botón ALENIA HUB (escritorio) */}
-          <div className="hidden lg:flex items-center space-x-4">
-            <div className="hidden 2xl:flex items-center space-x-3 pr-2 border-r border-white/10">
-              {socialLinks.map(({ name, href, icon: Icon }) => (
-                <motion.a
-                  key={name}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={name}
-                  whileHover={{ scale: 1.1 }}
-                  className="text-slate-100/80 hover:text-brand-accent transition-colors"
-                >
-                  <Icon className="w-5 h-5" />
-                </motion.a>
-              ))}
-            </div>
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-              <Link
-                to="/soluciones/hub"
-                className="flex items-center space-x-2 whitespace-nowrap bg-brand-gradient glow-btn text-brand-secondary px-5 py-2 rounded-lg font-semibold transition-all duration-300 shadow-lg"
+          {/* Redes (solo en pantallas anchas) */}
+          <div className="hidden 2xl:flex items-center space-x-3">
+            {socialLinks.map(({ name, href, icon: Icon }) => (
+              <motion.a
+                key={name}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={name}
+                whileHover={{ scale: 1.1 }}
+                className="text-slate-100/80 hover:text-brand-accent transition-colors"
               >
-                <Cpu className="w-4 h-4 text-brand-accent" />
-                <span>ALENIA HUB</span>
-              </Link>
-            </motion.div>
+                <Icon className="w-5 h-5" />
+              </motion.a>
+            ))}
           </div>
 
           {/* Botón del menú en celulares y pantallas angostas */}
@@ -227,6 +218,8 @@ const Header = () => {
               transition={{ delay: 0.1, duration: 0.3 }}
               className="px-4 py-2 space-y-1"
             >
+              <HubButton className="mb-1 mt-1 min-h-[44px]" onClick={closeMenu} />
+
               {navigation.map((item, index) => {
                 return (
                   <motion.div
@@ -251,15 +244,6 @@ const Header = () => {
               })}
 
               <ProductLogos className="flex items-center gap-4 px-3 py-2" imgClassName="h-10" onClick={closeMenu} />
-
-              <Link
-                to="/soluciones/hub"
-                onClick={closeMenu}
-                className="flex items-center space-x-2 mt-4 bg-brand-gradient glow-btn text-brand-secondary px-5 py-2 rounded-lg font-semibold text-center shadow-lg"
-              >
-                <Cpu className="w-4 h-4" />
-                <span>ALENIA HUB</span>
-              </Link>
 
               <div className="flex items-center space-x-4 mt-3 pb-2">
                 {socialLinks.map(({ name, href, icon: Icon }) => (
