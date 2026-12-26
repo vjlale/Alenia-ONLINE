@@ -26,7 +26,7 @@ export const SITE = {
   mapsUrl: 'https://maps.google.com/?cid=4490190848194270970',
   logo: 'https://aleniahub.com/images/logos-alenia/lockup-full.png?v=3',
   description:
-    'ALENIA es una empresa argentina, con oficina en Palermo (Buenos Aires), que desarrolla soluciones de automatización a medida con hardware, software e IA para negocios físicos. Desarrolló el sistema de LaIA, una lavandería 24 h sin personal en Palermo.',
+    'ALENIA es una empresa argentina, con oficina en Palermo (Buenos Aires), que automatiza negocios físicos con hardware y software, desarrolla webs, tiendas online, apps y sistemas a medida, y tiene productos propios como Kontrol Pro, Match Padel, StageLab e i-Streem. Desarrolló el sistema de LaIA, una lavandería 24 h sin personal en Palermo.',
   sameAs: [
     'https://www.instagram.com/alen.ia_/',
     'https://www.linkedin.com/company/alen-ia/',
@@ -97,10 +97,28 @@ const LAIA_FAQ = [
   },
 ]
 
+const PRECIO_WEB_FAQ = {
+  q: '¿Cuánto cuesta hacer una web con ALENIA?',
+  a: 'Una web de una página arranca en USD 149, un sitio de hasta 7 páginas en USD 299 y una plataforma con app en USD 649. Las tiendas, las apps y los sistemas a medida se cotizan según lo que necesites.',
+}
+
 const HOME_FAQ = [
   {
     q: '¿Qué hace ALENIA?',
-    a: 'Desarrollamos soluciones de automatización a medida con hardware, software e IA. Traenos el desafío y lo automatizamos: eso es ALENIA HUB. También hacemos apps y webs a medida.',
+    a: 'ALENIA es una empresa argentina que hace tres cosas: automatiza negocios físicos con hardware y software (ALENIA HUB), desarrolla webs, tiendas online y sistemas a medida, y tiene apps propias listas para usar, como Kontrol Pro, Match Padel, StageLab e i-Streem.',
+  },
+  {
+    q: '¿Qué trabajos hizo ALENIA?',
+    a: 'LaIA, una lavandería de Palermo que funciona 24 horas sin personal; Kontrol Pro, un sistema de gestión para comercios; y Match Padel, una app para clubes de pádel. También tiendas online, webs y sistemas para clientes de gastronomía, industria, arte, construcción, salud y deporte.',
+  },
+  PRECIO_WEB_FAQ,
+  {
+    q: '¿Hay que pagar una suscripción por mes?',
+    a: 'No en los desarrollos a medida: los pagás una vez y son tuyos. Las apps listas para usar tienen su propio plan, por ejemplo Kontrol Pro, desde ARS $20.000 por mes.',
+  },
+  {
+    q: '¿Todo lo que hacen lleva inteligencia artificial?',
+    a: 'No. La usamos cuando resuelve algo, por ejemplo para cargar una venta con un audio. Muchos trabajos son webs, tiendas o sistemas de gestión que no la necesitan.',
   },
   HOME_TOTEM_FAQ,
   {
@@ -109,10 +127,27 @@ const HOME_FAQ = [
   },
 ]
 
+const DIGITALES_FAQ = [
+  PRECIO_WEB_FAQ,
+  {
+    q: '¿Cuánto tarda en estar lista una web?',
+    a: 'Una web de una página, alrededor de un mes. Un sitio de hasta 7 páginas, 6 semanas. Una plataforma con app, unos 3 meses.',
+  },
+  {
+    q: '¿Necesito una web o una app?',
+    a: 'Si querés que te encuentren y te escriban, una web. Si la vas a usar todos los días para trabajar, o la van a usar seguido tus clientes, conviene una app o un sistema. Si no estás seguro, contanos el problema y te decimos.',
+  },
+  {
+    q: '¿Puedo cambiar cosas yo solo después?',
+    a: 'Podemos incluir un panel para que cargues productos, precios, textos o turnos sin depender de nosotros. Lo definimos en la propuesta.',
+  },
+]
+
 export const FAQS = {
   home: HOME_FAQ,
   hub: HUB_FAQ,
   laia: LAIA_FAQ,
+  digitales: DIGITALES_FAQ,
 }
 
 /**
@@ -122,24 +157,25 @@ export const FAQS = {
 export const SEO_PAGES = [
   {
     path: '/',
-    title: 'ALENIA | Automatización a medida con hardware, software e IA',
+    title: 'ALENIA | Automatización, webs y apps a medida en Argentina',
     description:
-      'ALENIA desarrolla soluciones de automatización a medida con hardware, software e IA. Traenos el desafío y lo automatizamos. Apps y webs a medida. Palermo, Buenos Aires.',
-    h1: 'Automatizamos tu negocio con hardware, software e IA',
+      'ALENIA automatiza negocios con hardware y software, y hace webs, tiendas online, apps y sistemas a medida. Conocé LaIA, Kontrol Pro y Match Padel. Palermo, Buenos Aires.',
+    h1: 'Automatización, webs y apps a medida para tu negocio',
     summary:
-      'Desarrollamos soluciones con inteligencia: hardware, software e IA a medida de cada negocio. Traenos el desafío y lo automatizamos. Un caso real: LaIA, una lavandería que funciona sola las 24 horas.',
+      'ALENIA es una empresa argentina que automatiza negocios físicos, hace webs, tiendas y sistemas a medida, y tiene apps propias listas para usar. Trabaja desde Palermo, Buenos Aires, para todo el país.',
     points: [
-      'Automatización a medida con hardware, software e IA',
-      'Locales y procesos que funcionan solos',
-      'Asistentes con IA que atienden a cualquier hora',
-      'Apps y webs a medida',
+      'ALENIA HUB: locales, máquinas y procesos que funcionan solos',
+      'Webs, tiendas online, apps y sistemas a medida, sin pago mensual',
+      'Apps propias listas para usar: Kontrol Pro, Match Padel, StageLab, i-Streem y E-pix',
     ],
     links: [
       ['/soluciones/hub', 'ALENIA HUB'],
+      ['/soluciones/digitales', 'Webs y apps a medida'],
+      ['/apps', 'Apps listas para usar'],
       ['/casos/laia', 'Caso real: LaIA'],
-      ['/soluciones/digitales', 'Apps y webs a medida'],
       ['/contacto', 'Contacto'],
     ],
+    trabajos: 'resumen',
     faq: HOME_FAQ,
   },
   {
@@ -163,6 +199,7 @@ export const SEO_PAGES = [
     ],
     faq: HUB_FAQ,
     schemaType: 'Service',
+    service: { name: 'ALENIA HUB', serviceType: 'Automatización a medida con hardware, software e IA' },
   },
   {
     path: '/casos/laia',
@@ -187,13 +224,14 @@ export const SEO_PAGES = [
   },
   {
     path: '/soluciones',
-    title: 'Soluciones | ALENIA - Automatización a medida, apps y webs',
+    title: 'Soluciones | ALENIA - Automatización a medida, webs y apps',
     description:
-      'Automatización a medida con ALENIA HUB (hardware, software e IA), apps y software a medida y desarrollo web. Hecho por el equipo que desarrolló LaIA.',
+      'Dos formas de trabajar con ALENIA: ALENIA HUB para que tu local o tus máquinas funcionen solos, y webs, tiendas y sistemas a medida.',
     h1: 'Soluciones de ALENIA',
     summary:
-      'Tres líneas: ALENIA HUB para automatizar negocios físicos a medida, apps y software a medida, y webs que venden. Todo lo hace el mismo equipo que desarrolló LaIA.',
-    points: ['ALENIA HUB: automatización a medida con hardware, software e IA', 'Apps y software a medida', 'Desarrollo web'],
+      'Hay dos formas de trabajar con ALENIA. ALENIA HUB automatiza locales, máquinas y procesos con hardware y software. Webs y apps a medida resuelve lo que pasa en una pantalla: que te encuentren, vender por internet u ordenar tu negocio.',
+    points: ['ALENIA HUB: automatización a medida', 'Webs desde USD 149', 'Tiendas online, apps y sistemas a medida'],
+    trabajos: 'resumen',
     links: [
       ['/soluciones/hub', 'ALENIA HUB'],
       ['/soluciones/digitales', 'Apps y webs'],
@@ -201,14 +239,26 @@ export const SEO_PAGES = [
   },
   {
     path: '/soluciones/digitales',
-    title: 'Apps y webs a medida | ALENIA',
+    title: 'Webs, tiendas y apps a medida | Trabajos hechos | ALENIA',
     description:
-      'Webs interactivas que convierten, apps iOS y Android a medida y portales para clientes y equipos. Llave en mano, desde Buenos Aires para todo el país.',
-    h1: 'Apps y webs a medida',
+      'Webs desde USD 149, tiendas online, apps y sistemas a medida. Mirá por dentro los trabajos que hicimos: qué problema había, qué hicimos y cómo quedó.',
+    h1: 'Webs y apps hechas para cómo trabajás',
     summary:
-      'Hacemos webs que convierten visitas en consultas, apps iOS y Android para comercios y empresas, y portales para clientes y equipos. Llave en mano: diseño, desarrollo y puesta en marcha.',
-    points: ['Webs interactivas', 'Apps iOS y Android', 'Portales para clientes y equipos'],
-    links: [['/contacto', 'Contanos tu proyecto']],
+      'ALENIA hace webs, tiendas online, apps y sistemas de gestión a medida para negocios de Argentina. Las webs arrancan en USD 149; las tiendas, apps y sistemas se cotizan según el proyecto. Se paga una vez y no hay cuota mensual.',
+    points: [
+      'Web: para que te encuentren y te escriban',
+      'Tienda online: catálogo, carrito y cobro con Mercado Pago',
+      'App o sistema propio: turnos, stock, presupuestos y empleados en un solo lugar',
+    ],
+    links: [
+      ['/soluciones/desarrollo-web', 'Planes de webs'],
+      ['/apps', 'Apps listas para usar'],
+      ['/contacto', 'Contanos tu proyecto'],
+    ],
+    faq: DIGITALES_FAQ,
+    trabajos: 'detalle',
+    schemaType: 'Service',
+    service: { name: 'Webs y apps a medida', serviceType: 'Desarrollo de webs, tiendas online, apps y sistemas a medida' },
   },
   {
     path: '/apps',

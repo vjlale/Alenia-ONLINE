@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import analyticsService from '../../services/analyticsService'
 import { onOpenCookieBanner, readConsent, saveConsent } from '../../services/cookieConsent'
@@ -6,6 +6,7 @@ import { onOpenCookieBanner, readConsent, saveConsent } from '../../services/coo
 /** Aviso de cookies: sin aceptar, no se carga ninguna herramienta de medición. */
 export default function CookieBanner() {
   const [open, setOpen] = useState(false)
+  const bannerRef = useRef(null)
 
   useEffect(() => {
     const consent = readConsent()
@@ -13,6 +14,21 @@ export default function CookieBanner() {
     else setOpen(true)
     return onOpenCookieBanner(() => setOpen(true))
   }, [])
+
+  // Avisa cuánto espacio ocupa, para que nada fijo al borde de abajo quede tapado (botón del Inicio).
+  useEffect(() => {
+    const banner = bannerRef.current
+    if (!open || !banner) return undefined
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty('--cookie-banner-height', `${banner.offsetHeight}px`)
+    })
+    observer.observe(banner)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--cookie-banner-height')
+    }
+  }, [open])
 
   const choose = (analytics) => {
     saveConsent(analytics)
@@ -24,6 +40,7 @@ export default function CookieBanner() {
 
   return (
     <div
+      ref={bannerRef}
       id="cookie-banner"
       role="region"
       aria-label="Aviso de cookies"

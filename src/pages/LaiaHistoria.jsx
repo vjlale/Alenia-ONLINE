@@ -311,13 +311,6 @@ const GALLERY = [
 // Cuántas fotos se muestran antes de "Ver todas" (múltiplo de 3 para que la grilla cierre pareja)
 const GALLERY_PREVIEW = 9;
 
-const GALLERY_TABS = [
-  { id: 'todas', label: 'Todo' },
-  { id: 'armado', label: 'El armado' },
-  { id: 'local', label: 'El local' },
-  { id: 'fierro', label: 'El fierro' },
-  { id: 'pantallas', label: 'Las pantallas' },
-];
 
 /* ------------------------------- Utilidades ------------------------------- */
 
@@ -878,19 +871,13 @@ function Method() {
 }
 
 function Gallery() {
-  const [tab, setTab] = useState('todas');
   const [open, setOpen] = useState(null);
   const [showAll, setShowAll] = useState(false);
   const sectionRef = useRef(null);
   const reduce = useReducedMotion();
-  const items = tab === 'todas' ? GALLERY : GALLERY.filter((g) => g.group === tab);
+  const items = GALLERY;
   const hasMore = items.length > GALLERY_PREVIEW;
   const visible = showAll || !hasMore ? items : items.slice(0, GALLERY_PREVIEW);
-
-  const changeTab = (id) => {
-    setTab(id);
-    setShowAll(false);
-  };
 
   const toggleAll = () => {
     if (showAll) {
@@ -920,26 +907,6 @@ function Gallery() {
           }
           subtitle="No alcanzaba con programar: había que abrir cada máquina, entender su placa y conectarla al sistema."
         />
-
-        <div className="mb-8 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Filtrar fotos">
-          {GALLERY_TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => changeTab(t.id)}
-              className="rounded-full border px-4 py-2 text-sm font-semibold transition-colors"
-              style={{
-                borderColor: tab === t.id ? C.goldLight : 'rgba(255,255,255,.15)',
-                background: tab === t.id ? `${C.gold}22` : 'transparent',
-                color: tab === t.id ? C.goldLight : 'rgba(255,255,255,.7)',
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
 
         {/* Grilla pareja: todas las fotos con el mismo tamaño; la última fila, si queda corta, va centrada */}
         <motion.div layout className="mx-auto flex max-w-6xl flex-wrap justify-center gap-4">

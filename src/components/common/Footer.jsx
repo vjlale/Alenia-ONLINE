@@ -30,7 +30,7 @@ const Footer = () => {
   const services = [
     { name: 'ALENIA HUB: automatización de máquinas', href: '/soluciones/hub' },
     { name: 'Cobros y accesos con QR', href: '/soluciones/hub' },
-    { name: 'Apps y software a medida', href: '/soluciones/digitales' },
+    { name: 'Webs y apps a medida', href: '/soluciones/digitales' },
     { name: 'Desarrollo Web', href: '/soluciones/desarrollo-web' },
     { name: 'Caso real: LaIA', href: '/casos/laia' }
   ]

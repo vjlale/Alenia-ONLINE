@@ -22,6 +22,8 @@ const { SITE, SEO_PAGES } = await import(pathToFileURL(path.join(root, 'src/data
 const { PRIVACY_SECTIONS, PRIVACY_UPDATED } = await import(
   pathToFileURL(path.join(root, 'src/data/privacyPolicy.js')).href
 )
+const { TRABAJOS, OTROS_TRABAJOS } = await import(pathToFileURL(path.join(root, 'src/data/trabajos.js')).href)
+const { casosAMedida } = await import(pathToFileURL(path.join(root, 'src/data/catalogo.js')).href)
 const { blogPosts } = await import(pathToFileURL(path.join(root, 'src/data/blogData.js')).href)
 
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
@@ -64,7 +66,8 @@ const organization = {
     'IoT',
     'Asistentes con inteligencia artificial',
     'Negocios físicos sin personal',
-    'Desarrollo de apps y webs',
+    'Desarrollo de webs y tiendas online',
+    'Desarrollo de apps y sistemas de gestión a medida',
   ],
   contactPoint: {
     '@type': 'ContactPoint',
@@ -121,8 +124,7 @@ function pageSchema(page) {
     graph.push({
       '@type': 'Service',
       '@id': `${url}#servicio`,
-      name: 'ALENIA HUB',
-      serviceType: 'Automatización a medida con hardware, software e IA',
+      ...page.service,
       description: page.summary,
       provider: { '@id': ORG_ID },
       areaServed: 'AR',
@@ -141,6 +143,25 @@ function pageSchema(page) {
       mainEntityOfPage: url,
       ...(page.article?.image ? { image: abs(page.article.image) } : {}),
       ...(page.article?.datePublished ? { datePublished: page.article.datePublished } : {}),
+    })
+  }
+  if (page.trabajos) {
+    graph.push({
+      '@type': 'ItemList',
+      '@id': `${url}#trabajos`,
+      name: 'Trabajos de ALENIA',
+      itemListElement: TRABAJOS.map((t, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'CreativeWork',
+          name: t.nombre,
+          description: t.resumen,
+          url: abs(t.href),
+          image: abs(t.portada.src),
+          creator: { '@id': ORG_ID },
+        },
+      })),
     })
   }
   if (page.faq?.length) {
@@ -197,10 +218,10 @@ function headFor(page) {
 /* --------------------------------- Body ----------------------------------- */
 
 const NAV = [
-  ['/', 'Inicio'],
+  ['/', 'ALENIA'],
   ['/soluciones/hub', 'ALENIA HUB'],
   ['/casos/laia', 'Caso LaIA'],
-  ['/soluciones/digitales', 'Apps y webs'],
+  ['/soluciones/digitales', 'Webs y apps'],
   ['/apps', 'Apps'],
   ['/blog', 'Blog'],
   ['/contacto', 'Contacto'],
@@ -221,6 +242,30 @@ function linkHtml([href, label]) {
   return `<a href="${esc(href)}"${ext ? ' rel="noopener"' : ''}>${esc(label)}</a>`
 }
 
+/** Trabajos hechos, con el mismo texto que ve la persona en la página. */
+function trabajosHtml(modo) {
+  if (!modo) return ''
+  if (modo === 'resumen') {
+    const items = [
+      ...TRABAJOS.map((t) => [t.href, t.nombre, t.resumen]),
+      ...OTROS_TRABAJOS.map((t) => [t.href, t.nombre, t.texto]),
+    ]
+    return `<section><h2>Lo que ya hicimos</h2><ul>${items
+      .map(([href, nombre, texto]) => `<li>${linkHtml([href, nombre])}: ${esc(texto)}</li>`)
+      .join('')}</ul></section>`
+  }
+  const detalle = TRABAJOS.map(
+    (t) =>
+      `<h3>${esc(t.nombre)}: ${esc(t.tipo)}</h3><p>El problema: ${esc(t.problema)}</p><ul>${t.hicimos
+        .map((h) => `<li>${esc(h)}</li>`)
+        .join('')}</ul><p>${esc(t.resultado)} ${linkHtml([t.href, t.cta])}</p>`
+  ).join('')
+  const clientes = casosAMedida
+    .map((c) => `<li><strong>${esc(c.nombre)}</strong> (${esc(c.categoria)}): ${esc(c.descripcion)}</li>`)
+    .join('')
+  return `<section><h2>Trabajos hechos, por dentro</h2>${detalle}</section><section><h2>Hechos para clientes</h2><ul>${clientes}</ul></section>`
+}
+
 function bodyFor(page, extraHtml = '') {
   const parts = [
     `<div class="seo-static">`,
@@ -229,6 +274,7 @@ function bodyFor(page, extraHtml = '') {
     `<h1>${esc(page.h1)}</h1>`,
     page.summary ? `<p>${esc(page.summary)}</p>` : '',
     page.points?.length ? `<ul>${page.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : '',
+    trabajosHtml(page.trabajos),
     extraHtml,
     page.faq?.length
       ? `<section><h2>Preguntas frecuentes</h2>${page.faq

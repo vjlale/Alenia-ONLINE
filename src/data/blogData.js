@@ -1123,12 +1123,3 @@ Una sola automatización bien hecha puede ahorrarte más tiempo y dinero que cua
 `
   }
 ];
-
-export const categories = [
-  'Todos',
-  'Sistemas de Gestión',
-  'Automatización',
-  'Desarrollo Web',
-  'Inteligencia Artificial',
-  'CRM'
-];

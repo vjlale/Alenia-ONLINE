@@ -1,20 +1,47 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle, X, Cpu, Smartphone, Bot, Network } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { ArrowRight, CheckCircle, X, Cpu, Smartphone, Bot, Network, LayoutGrid } from 'lucide-react';
+import { useState } from 'react';
 import emailJSService from '../services/emailJSService';
 import analyticsService from '../services/analyticsService';
-import HeroNodeNetwork from '../components/landing/HeroNodeNetwork';
+import NeuralExperience from '../components/landing/NeuralExperience';
 import NodeNetworkBackground from '../components/common/NodeNetworkBackground';
 import { Helmet } from 'react-helmet-async';
 import FaqSection from '../components/common/FaqSection';
+import TrabajosResumen from '../components/common/TrabajosResumen';
 import { FAQS, SEO_PAGES } from '../data/seoPages';
-import { OG_IMAGE, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '../config/brand'
+import { BRAND_LOGOS, OG_IMAGE, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '../config/brand'
 
 const HOME_SEO = SEO_PAGES.find((p) => p.path === '/');
 
+const LINEAS = [
+  {
+    titulo: 'Automatización',
+    texto: 'Locales, máquinas y procesos que funcionan solos, con hardware y software hechos para tu negocio.',
+    href: '/soluciones/hub',
+    cta: 'Conocer ALENIA HUB',
+    icon: Cpu,
+    color: 'text-green-400',
+  },
+  {
+    titulo: 'Webs y apps a medida',
+    texto: 'Webs, tiendas online y sistemas para que te encuentren, vendas por internet u ordenes tu negocio.',
+    href: '/soluciones/digitales',
+    cta: 'Ver trabajos hechos',
+    icon: Smartphone,
+    color: 'text-cyan-300',
+  },
+  {
+    titulo: 'Apps listas para usar',
+    texto: 'Productos propios para comercios, clubes de pádel, shows y tiendas online. Los empezás a usar hoy.',
+    href: '/apps',
+    cta: 'Ver las apps',
+    icon: LayoutGrid,
+    color: 'text-violet-300',
+  },
+];
+
 export default function Home() {
-  const heroRef = useRef(null);
   const [showModal, setShowModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
@@ -95,77 +122,75 @@ export default function Home() {
   <meta property="twitter:image:alt" content="ALENIA - Resultados con Inteligencia" />
       </Helmet>
       
-      {/* Primera pantalla: qué hace ALENIA y cómo contactarla. La red de nodos es solo el fondo. */}
-      <section
-        ref={heroRef}
-        className="relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-black"
-      >
-        <HeroNodeNetwork containerRef={heroRef} />
-        {/* Oscurece el centro para que el texto se lea sobre los nodos */}
-        <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.82)_0%,rgba(0,0,0,0.6)_55%,rgba(0,0,0,0.15)_100%)]"
-          aria-hidden="true"
-        />
+      {/* Primera pantalla: la red neuronal, sin texto encima */}
+      <NeuralExperience nextId="contenido-principal" />
 
-        <div className="container relative z-10 mx-auto max-w-4xl px-6 py-12 text-center">
-          <p className="mb-4 text-sm font-semibold text-cyan-300 md:text-base">
-            Venimos a cambiar las reglas del juego
-          </p>
-          <h1 className="mb-5 text-balance font-display text-4xl font-extrabold leading-tight text-white md:text-6xl">
-            Automatizamos tu negocio con hardware, software e IA
-          </h1>
-          <p className="mx-auto mb-8 max-w-2xl text-lg leading-relaxed text-white/85 md:text-xl">
-            Traenos el desafío y te armamos el sistema a medida. Lo pagás una sola vez y es tuyo, sin
-            suscripción por mes.
-          </p>
-          <div className="flex flex-col justify-center gap-3 sm:flex-row sm:gap-4">
-            <Link
-              to="/contacto"
-              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-green-400 to-green-500 px-8 py-3 font-bold text-black transition-colors hover:from-green-300 hover:to-green-400"
-            >
-              Contanos tu proyecto
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-            <Link
-              to="/soluciones"
-              className="inline-flex min-h-[52px] items-center justify-center rounded-xl border-2 border-cyan-500 bg-black/40 px-8 py-3 font-bold text-white transition-colors hover:bg-cyan-500/15"
-            >
-              Ver soluciones
-            </Link>
-          </div>
-          <p className="mt-6">
-            <Link to="/apps" className="inline-block py-2 text-white/80 underline underline-offset-4 hover:text-white">
-              Ver nuestras apps listas para usar
-            </Link>
-          </p>
-        </div>
-      </section>
-
-      {/* Sección oscura con red de nodos - desde Hub Alenia hacia abajo */}
-      <section className="relative bg-black min-h-screen overflow-hidden">
+      <section className="relative overflow-hidden bg-black">
         <NodeNetworkBackground particleCount={60} maxConnectionDistance={180} />
-        <div className="relative z-10 container mx-auto px-6 py-20 space-y-24">
+        <div className="container relative z-10 mx-auto space-y-24 px-6 py-20">
 
-          {/* Manifesto – Cambio de Reglas */}
-          <motion.section
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="max-w-4xl mx-auto"
-          >
-            <div className="glass-advanced rounded-2xl p-6 md:p-12 border border-alenia-primary/20 text-center">
-              <h2 className="text-3xl md:text-5xl font-display font-bold text-white mb-3">
-                Tu desarrollo a medida, sin pagos mensuales.
-              </h2>
-              <p className="text-xl md:text-2xl text-alenia-primary font-semibold">
-                Pagás una vez. Tenés tu sistema. Para siempre.
-              </p>
-              <p className="mt-4 text-white/75">
-                Nuestras apps listas para usar, como Kontrol Pro o i-Streem, tienen su propio plan.
-              </p>
+          {/* Qué hace ALENIA: el texto que antes tapaba la animación */}
+          <div id="contenido-principal" className="mx-auto max-w-5xl scroll-mt-24 text-center">
+            <img src={BRAND_LOGOS.lockupFull} alt="ALENIA" width={1080} height={540} className="mx-auto mb-8 h-auto w-52 md:w-64" />
+            <p className="text-balance font-display text-4xl font-extrabold leading-tight text-white md:text-6xl md:leading-tight">
+              Venimos a cambiar las reglas del juego: no pagues más suscripciones por mes
+            </p>
+            <h1 className="mt-8 text-balance text-2xl font-bold !leading-snug text-alenia-primary md:text-3xl">{HOME_SEO.h1}</h1>
+            <p className="mx-auto mt-4 max-w-3xl text-lg leading-relaxed text-white/85">{HOME_SEO.summary}</p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row sm:gap-4">
+              <Link
+                to="/contacto"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-green-400 to-green-500 px-8 py-3 font-bold text-black transition-colors hover:from-green-300 hover:to-green-400"
+              >
+                Contanos tu proyecto
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+              <Link
+                to="/apps"
+                className="inline-flex min-h-[52px] items-center justify-center rounded-xl border-2 border-cyan-500 bg-black/40 px-8 py-3 font-bold text-white transition-colors hover:bg-cyan-500/15"
+              >
+                Ver nuestras apps
+              </Link>
             </div>
-          </motion.section>
+          </div>
+
+          <section aria-labelledby="home-hacemos" className="mx-auto max-w-6xl">
+            <h2 id="home-hacemos" className="mb-8 text-3xl font-bold text-white md:text-4xl">
+              Qué hacemos
+            </h2>
+            <ul className="grid gap-6 md:grid-cols-3">
+              {LINEAS.map(({ titulo, texto, href, cta, icon: Icon, color }) => (
+                <li key={href}>
+                  <Link
+                    to={href}
+                    className="group flex h-full flex-col rounded-2xl border border-white/10 bg-slate-950/80 p-6 transition-colors hover:border-white/30"
+                  >
+                    <Icon className={`h-8 w-8 ${color}`} aria-hidden="true" />
+                    <h3 className="mt-4 text-2xl font-bold text-white">{titulo}</h3>
+                    <p className="mt-2 text-white/80">{texto}</p>
+                    <span className={`mt-auto inline-flex items-center gap-1 pt-5 font-semibold ${color}`}>
+                      {cta}
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section aria-labelledby="home-trabajos" className="mx-auto max-w-6xl">
+            <h2 id="home-trabajos" className="mb-3 text-3xl font-bold text-white md:text-4xl">
+              Lo que ya hicimos
+            </h2>
+            <p className="mb-8 max-w-2xl text-lg text-white/75">
+              Proyectos hechos por ALENIA que están funcionando.{' '}
+              <Link to="/soluciones/digitales#trabajos" className="font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200">
+                Miralos por dentro
+              </Link>
+              .
+            </p>
+            <TrabajosResumen />
+          </section>
 
           {/* ALENIA HUB – Automatización de máquinas */}
           <motion.section
@@ -243,12 +268,26 @@ export default function Home() {
                   </div>
                 ))}
               </dl>
-              <p className="mt-6 text-white/80">
-                ¿Necesitás una app o una web?{' '}
-                <Link to="/soluciones/digitales" className="text-alenia-primary font-semibold underline underline-offset-4">
-                  También las hacemos a medida
-                </Link>
-                .
+            </div>
+          </motion.section>
+
+          {/* Manifesto – Cambio de Reglas */}
+          <motion.section
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+            className="max-w-4xl mx-auto"
+          >
+            <div className="glass-advanced rounded-2xl p-6 md:p-12 border border-alenia-primary/20 text-center">
+              <h2 className="text-3xl md:text-5xl font-display font-bold text-white mb-3">
+                Tu desarrollo a medida, sin pagos mensuales.
+              </h2>
+              <p className="text-xl md:text-2xl text-alenia-primary font-semibold">
+                Pagás una vez. Tenés tu sistema. Para siempre.
+              </p>
+              <p className="mt-4 text-white/75">
+                Nuestras apps listas para usar, como Kontrol Pro o i-Streem, tienen su propio plan.
               </p>
             </div>
           </motion.section>
