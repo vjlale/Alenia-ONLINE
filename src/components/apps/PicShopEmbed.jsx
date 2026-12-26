@@ -10,7 +10,8 @@ const PicShopEmbed = () => {
   
   // Redirección automática a PicShop
   useEffect(() => {
-    window.location.href = PICSHOOP_URL;
+    // replace: si no, el botón de volver del navegador trae acá y redirige de nuevo.
+    window.location.replace(PICSHOOP_URL);
   }, []);
 
   // Pantalla de carga mientras redirige

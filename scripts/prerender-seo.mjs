@@ -23,7 +23,7 @@ const { PRIVACY_SECTIONS, PRIVACY_UPDATED } = await import(
   pathToFileURL(path.join(root, 'src/data/privacyPolicy.js')).href
 )
 const { TRABAJOS, OTROS_TRABAJOS } = await import(pathToFileURL(path.join(root, 'src/data/trabajos.js')).href)
-const { casosAMedida } = await import(pathToFileURL(path.join(root, 'src/data/catalogo.js')).href)
+const { casosAMedida, productos } = await import(pathToFileURL(path.join(root, 'src/data/catalogo.js')).href)
 const { blogPosts } = await import(pathToFileURL(path.join(root, 'src/data/blogData.js')).href)
 
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
@@ -95,9 +95,13 @@ function breadcrumb(page) {
   let acc = ''
   parts.forEach((part, i) => {
     acc += `/${part}`
-    const known = SEO_PAGES.find((p) => p.path === acc)
-    const name = i === parts.length - 1 ? page.h1 : known?.h1 || part
-    items.push({ name, item: abs(acc) })
+    if (i === parts.length - 1) {
+      items.push({ name: page.h1, item: abs(acc) })
+      return
+    }
+    // /apps ya no es una página: sus fichas cuelgan de /desarrollos. Lo que no tiene página propia se saltea.
+    const known = SEO_PAGES.find((p) => p.path === (acc === '/apps' ? '/desarrollos' : acc))
+    if (known) items.push({ name: known.h1, item: abs(known.path) })
   })
   return {
     '@type': 'BreadcrumbList',
@@ -221,8 +225,7 @@ const NAV = [
   ['/', 'ALENIA'],
   ['/soluciones/hub', 'ALENIA HUB'],
   ['/casos/laia', 'Caso LaIA'],
-  ['/soluciones/digitales', 'Webs y apps'],
-  ['/apps', 'Apps'],
+  ['/desarrollos', 'Desarrollos'],
   ['/blog', 'Blog'],
   ['/contacto', 'Contacto'],
 ]
@@ -263,7 +266,11 @@ function trabajosHtml(modo) {
   const clientes = casosAMedida
     .map((c) => `<li><strong>${esc(c.nombre)}</strong> (${esc(c.categoria)}): ${esc(c.descripcion)}</li>`)
     .join('')
-  return `<section><h2>Trabajos hechos, por dentro</h2>${detalle}</section><section><h2>Hechos para clientes</h2><ul>${clientes}</ul></section>`
+  const propias = [
+    ...OTROS_TRABAJOS.map((t) => `<li>${linkHtml([t.href, t.nombre])}: ${esc(t.texto)}</li>`),
+    ...productos.map((p) => `<li><strong>${esc(p.nombre)}</strong> (${esc(p.categoria)}): ${esc(p.descripcion)}</li>`),
+  ].join('')
+  return `<section><h2>Trabajos hechos, por dentro</h2>${detalle}</section><section><h2>Más apps listas para usar</h2><ul>${propias}</ul></section><section><h2>Hechos para clientes</h2><ul>${clientes}</ul></section>`
 }
 
 function bodyFor(page, extraHtml = '') {

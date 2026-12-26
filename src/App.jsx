@@ -21,8 +21,7 @@ import NotFound from './pages/NotFound'
 // Lazy loaded components para optimización de performance
 const Blog = lazy(() => import('./pages/Blog'));
 const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
-const Apps = lazy(() => import('./pages/Apps'));
-const Services = lazy(() => import('./pages/Services'));
+const Desarrollos = lazy(() => import('./pages/Desarrollos'));
 const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
 const SolucionLevels = lazy(() => import('./pages/SolucionLevels'));
 const Automatizaciones = lazy(() => import('./pages/Automatizaciones'));
@@ -33,7 +32,6 @@ const PicShopEmbed = lazy(() => import('./components/apps/PicShopEmbed'));
 const PlayPadelLanding = lazy(() => import('./pages/PlayPadelLanding'));
 const IStreemLanding = lazy(() => import('./pages/IStreemLanding'));
 const SolucionesHub = lazy(() => import('./pages/SolucionesHub'));
-const SolucionesDigitales = lazy(() => import('./pages/SolucionesDigitales'));
 const LaiaHistoria = lazy(() => import('./pages/LaiaHistoria'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 
@@ -49,8 +47,7 @@ function AppContent() {
     const prefetchRoutes = () => {
       const routes = [
         () => import('./pages/Blog'),
-        () => import('./pages/Services'),
-        () => import('./pages/Apps'),
+        () => import('./pages/Desarrollos'),
         () => import('./pages/Contact')
       ];
 
@@ -74,8 +71,7 @@ function AppContent() {
       if (e.target.tagName === 'A') {
         const href = e.target.getAttribute('href');
         if (href === '/blog') import('./pages/Blog').catch(() => {});
-        if (href === '/soluciones') import('./pages/Services').catch(() => {});
-        if (href === '/apps') import('./pages/Apps').catch(() => {});
+        if (href?.startsWith('/desarrollos')) import('./pages/Desarrollos').catch(() => {});
         if (href === '/contacto') import('./pages/Contact').catch(() => {});
       }
     };
@@ -104,26 +100,28 @@ function AppContent() {
           {/* Rutas con lazy loading optimizado */}
           <Route path="/blog" element={<LazyRoute component={Blog} />} />
           <Route path="/blog/:slug" element={<LazyRoute component={BlogPostPage} />} />
-          <Route path="/apps" element={<LazyRoute component={Apps} />} />
-          {/* /desarrollos-ia se unió al catálogo de /apps (2026-11-26) */}
-          <Route path="/desarrollos-ia" element={<Navigate to={{ pathname: '/apps', hash: '#a-medida' }} replace />} />
+          <Route path="/desarrollos" element={<LazyRoute component={Desarrollos} />} />
+          {/* /apps y /soluciones/digitales se unieron en /desarrollos; /soluciones es un bloque del Inicio. */}
+          <Route path="/apps" element={<Navigate to="/desarrollos" replace />} />
+          {/* Dirección vieja del catálogo de desarrollos a medida */}
+          <Route path="/desarrollos-ia" element={<Navigate to="/desarrollos#a-medida" replace />} />
           <Route path="/apps/calculadora-roi" element={<LazyRoute component={ROICalculator} />} />
           <Route path="/apps/simulador-automatizaciones" element={<LazyRoute component={AutomationSimulator} />} />
           {/* Herramientas de marketing retiradas: redirigen al catálogo */}
-          <Route path="/apps/analizador-competencia" element={<Navigate to="/apps" replace />} />
-          <Route path="/apps/generador-hashtags" element={<Navigate to="/apps" replace />} />
-          <Route path="/apps/optimizador-seo" element={<Navigate to="/apps" replace />} />
+          <Route path="/apps/analizador-competencia" element={<Navigate to="/desarrollos#gratis" replace />} />
+          <Route path="/apps/generador-hashtags" element={<Navigate to="/desarrollos#gratis" replace />} />
+          <Route path="/apps/optimizador-seo" element={<Navigate to="/desarrollos#gratis" replace />} />
           <Route path="/apps/picshop" element={<LazyRoute component={PicShopEmbed} />} />
 
-          <Route path="/soluciones" element={<LazyRoute component={Services} />} />
+          <Route path="/soluciones" element={<Navigate to="/#soluciones" replace />} />
           <Route path="/soluciones/hub" element={<LazyRoute component={SolucionesHub} />} />
-          <Route path="/soluciones/digitales" element={<LazyRoute component={SolucionesDigitales} />} />
-          <Route path="/soluciones/desarrollo-apps" element={<Navigate to="/soluciones/digitales" replace />} />
+          <Route path="/soluciones/digitales" element={<Navigate to="/desarrollos" replace />} />
+          <Route path="/soluciones/desarrollo-apps" element={<Navigate to="/desarrollos" replace />} />
           {/* Servicios retirados: redirigen a soluciones */}
-          <Route path="/soluciones/marketing-ia" element={<Navigate to="/soluciones" replace />} />
-          <Route path="/soluciones/consultoria-ia" element={<Navigate to="/soluciones" replace />} />
-          <Route path="/soluciones/analisis-datos" element={<Navigate to="/soluciones" replace />} />
-          <Route path="/soluciones/ciberseguridad" element={<Navigate to="/soluciones" replace />} />
+          <Route path="/soluciones/marketing-ia" element={<Navigate to="/#soluciones" replace />} />
+          <Route path="/soluciones/consultoria-ia" element={<Navigate to="/#soluciones" replace />} />
+          <Route path="/soluciones/analisis-datos" element={<Navigate to="/#soluciones" replace />} />
+          <Route path="/soluciones/ciberseguridad" element={<Navigate to="/#soluciones" replace />} />
           <Route path="/soluciones/:categoria" element={<LazyRoute component={SolucionLevels} />} />
           <Route path="/soluciones/detalle/:id" element={<LazyRoute component={ServiceDetail} />} />
           <Route path="/automatizaciones" element={<LazyRoute component={Automatizaciones} />} />

@@ -35,7 +35,7 @@ const SolucionLevels = () => {
       <div className="min-h-screen pt-20 bg-alenia-dark text-white">
         <div className="container mx-auto px-6 text-center py-20">
           <h1 className="text-4xl font-bold mb-4">Solución no encontrada</h1>
-          <Link to="/soluciones" className="text-alenia-primary hover:text-alenia-secondary">
+          <Link to="/#soluciones" className="text-alenia-primary hover:text-alenia-secondary">
             ← Volver a todas las soluciones
           </Link>
         </div>
@@ -51,7 +51,7 @@ const SolucionLevels = () => {
           <p className="text-alenia-light/70 mb-6">
             Los niveles para esta solución estarán disponibles pronto.
           </p>
-          <Link to="/soluciones" className="text-alenia-primary hover:text-alenia-secondary">
+          <Link to="/#soluciones" className="text-alenia-primary hover:text-alenia-secondary">
             ← Volver a todas las soluciones
           </Link>
         </div>
@@ -60,7 +60,7 @@ const SolucionLevels = () => {
   }
 
   const breadcrumbItems = [
-    { label: 'Soluciones', href: '/soluciones' },
+    { label: 'Soluciones', href: '/#soluciones' },
     { label: solucion.nombre }
   ];
 
@@ -97,7 +97,7 @@ const SolucionLevels = () => {
             className="mb-8"
           >
             <Link
-              to="/soluciones"
+              to="/#soluciones"
               className="inline-flex items-center gap-2 text-alenia-primary hover:text-alenia-secondary transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />

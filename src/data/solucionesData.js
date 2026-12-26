@@ -220,7 +220,7 @@ export const soluciones = [
     ],
     icon: Smartphone,
     color: 'orange',
-    link: '/soluciones/digitales',
+    link: '/desarrollos',
     linkLabel: 'Ver apps y webs'
   }
 ];

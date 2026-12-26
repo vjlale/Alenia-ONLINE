@@ -16,8 +16,8 @@ const HOME_SEO = SEO_PAGES.find((p) => p.path === '/');
 
 const LINEAS = [
   {
-    titulo: 'Automatización',
-    texto: 'Locales, máquinas y procesos que funcionan solos, con hardware y software hechos para tu negocio.',
+    titulo: 'ALENIA HUB',
+    texto: 'Automatización a medida: locales, máquinas y procesos que funcionan solos, con hardware y software hechos para tu negocio.',
     href: '/soluciones/hub',
     cta: 'Conocer ALENIA HUB',
     icon: Cpu,
@@ -26,7 +26,7 @@ const LINEAS = [
   {
     titulo: 'Webs y apps a medida',
     texto: 'Webs, tiendas online y sistemas para que te encuentren, vendas por internet u ordenes tu negocio.',
-    href: '/soluciones/digitales',
+    href: '/desarrollos',
     cta: 'Ver trabajos hechos',
     icon: Smartphone,
     color: 'text-cyan-300',
@@ -34,7 +34,7 @@ const LINEAS = [
   {
     titulo: 'Apps listas para usar',
     texto: 'Productos propios para comercios, clubes de pádel, shows y tiendas online. Los empezás a usar hoy.',
-    href: '/apps',
+    href: '/desarrollos#apps',
     cta: 'Ver las apps',
     icon: LayoutGrid,
     color: 'text-violet-300',
@@ -146,17 +146,17 @@ export default function Home() {
                 <ArrowRight className="h-5 w-5" />
               </Link>
               <Link
-                to="/apps"
+                to="/desarrollos"
                 className="inline-flex min-h-[52px] items-center justify-center rounded-xl border-2 border-cyan-500 bg-black/40 px-8 py-3 font-bold text-white transition-colors hover:bg-cyan-500/15"
               >
-                Ver nuestras apps
+                Ver lo que hicimos
               </Link>
             </div>
           </div>
 
-          <section aria-labelledby="home-hacemos" className="mx-auto max-w-6xl">
-            <h2 id="home-hacemos" className="mb-8 text-3xl font-bold text-white md:text-4xl">
-              Qué hacemos
+          <section id="soluciones" aria-labelledby="home-soluciones" className="mx-auto max-w-6xl scroll-mt-32">
+            <h2 id="home-soluciones" className="mb-8 text-3xl font-bold text-white md:text-4xl">
+              Nuestras soluciones
             </h2>
             <ul className="grid gap-6 md:grid-cols-3">
               {LINEAS.map(({ titulo, texto, href, cta, icon: Icon, color }) => (
@@ -184,7 +184,7 @@ export default function Home() {
             </h2>
             <p className="mb-8 max-w-2xl text-lg text-white/75">
               Proyectos hechos por ALENIA que están funcionando.{' '}
-              <Link to="/soluciones/digitales#trabajos" className="font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200">
+              <Link to="/desarrollos#trabajos" className="font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200">
                 Miralos por dentro
               </Link>
               .
