@@ -125,7 +125,7 @@ export default function Home() {
       {/* Primera pantalla: la red neuronal, sin texto encima */}
       <NeuralExperience nextId="contenido-principal" />
 
-      <section className="relative overflow-hidden bg-black">
+      <section className="relative overflow-hidden overflow-clip bg-black">
         <NodeNetworkBackground />
         <div className="container relative z-10 mx-auto space-y-24 px-6 py-20">
 

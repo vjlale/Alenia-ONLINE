@@ -5,21 +5,36 @@ import { NeuralNetwork } from '../../lib/NeuralNetwork';
 import { useNeuralPointer } from '../../hooks/useNeuralPointer';
 
 const FRAME_MS = 1000 / 60;
+// Si sueltan antes de que se arme la figura, la señal vuelve después de esta pausa.
+const HINT_BACK_MS = 1200;
 
 /**
  * Primera pantalla del Inicio: la red neuronal, a pantalla completa y sin texto encima.
- * Abajo quedan una ayuda corta, que se va al primer toque, y el botón para seguir.
+ * Una señal en el centro y una ayuda abajo enseñan el gesto, y se van cuando la persona lo logra.
+ * Abajo queda siempre el botón para seguir.
  * `nextId` es el id de la sección que viene después.
  */
 export default function NeuralExperience({ nextId }) {
   const areaRef = useRef(null);
   const canvasRef = useRef(null);
   const networkRef = useRef(null);
-  const [touched, setTouched] = useState(false);
+  const hintTimer = useRef(null);
+  const [idle, setIdle] = useState(true);
+  const [learned, setLearned] = useState(false);
   const reduceMotion = useReducedMotion();
 
-  const handleInteract = useCallback(() => setTouched(true), []);
-  useNeuralPointer(areaRef, networkRef, handleInteract);
+  const handleHold = useCallback((holding) => {
+    clearTimeout(hintTimer.current);
+    setIdle(false);
+    if (!holding) hintTimer.current = setTimeout(() => setIdle(true), HINT_BACK_MS);
+  }, []);
+  const handleLearn = useCallback(() => setLearned(true), []);
+  useNeuralPointer(areaRef, networkRef, { onHold: handleHold, onLearn: handleLearn });
+  useEffect(() => () => clearTimeout(hintTimer.current), []);
+
+  // La ayuda acompaña hasta que lo logran. La señal, además, se corre mientras tocan: no tapa lo que pasa.
+  const showHelp = !learned && !reduceMotion;
+  const showHint = showHelp && idle;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -67,15 +82,15 @@ export default function NeuralExperience({ nextId }) {
     };
   }, [reduceMotion]);
 
-  // Hasta el primer toque, del centro sale cada tanto una onda suave: muestra que la red responde.
+  // Junto con la señal, del centro sale cada tanto una onda suave: muestra que la red responde.
   useEffect(() => {
-    if (touched || reduceMotion) return undefined;
+    if (!showHint) return undefined;
     const demo = setInterval(() => {
       const network = networkRef.current;
       if (network && !document.hidden) network.fire(network.width / 2, network.height * 0.42, 0.45);
     }, 2600);
     return () => clearInterval(demo);
-  }, [touched, reduceMotion]);
+  }, [showHint]);
 
   const goNext = () => {
     document.getElementById(nextId)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
@@ -86,14 +101,16 @@ export default function NeuralExperience({ nextId }) {
       ref={areaRef}
       aria-label="Red neuronal interactiva"
       data-own-pointer
-      className="relative h-[calc(100svh-4rem)] min-h-[420px] w-full cursor-none touch-manipulation select-none overflow-hidden bg-[radial-gradient(ellipse_at_center,#0b1030_0%,#04050d_60%,#000_100%)] [-webkit-touch-callout:none]"
+      className={`relative h-[calc(100svh-4rem)] min-h-[420px] w-full touch-manipulation select-none overflow-hidden bg-[radial-gradient(ellipse_at_center,#0b1030_0%,#04050d_60%,#000_100%)] [-webkit-touch-callout:none] ${
+        reduceMotion ? '' : 'cursor-none'
+      }`}
     >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
 
-      {/* Señal de «tocá acá»: se va con el primer toque. */}
+      {/* Señal de «mantené apretado»: vuelve si sueltan antes de que se arme la figura. */}
       <div
-        className={`pointer-events-none absolute left-1/2 top-[42%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-3 transition-opacity duration-700 ${
-          touched || reduceMotion ? 'opacity-0' : 'opacity-100'
+        className={`pointer-events-none absolute left-1/2 top-[42%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-3 transition-opacity ${
+          showHint ? 'opacity-100 duration-700' : 'opacity-0 duration-300'
         }`}
         aria-hidden="true"
       >
@@ -103,8 +120,8 @@ export default function NeuralExperience({ nextId }) {
           <span className="absolute inset-0 rounded-full border border-white/25 bg-black/30" />
           <Pointer className="touch-hint__hand relative h-6 w-6 text-white/90" />
         </span>
-        <span className="text-xs font-semibold uppercase tracking-[0.25em] text-white/75 [text-shadow:0_1px_8px_#000]">
-          Tocá
+        <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.25em] text-white/75 [text-shadow:0_1px_8px_#000]">
+          Mantené apretado
         </span>
       </div>
 
@@ -115,7 +132,7 @@ export default function NeuralExperience({ nextId }) {
       >
         <p
           className={`max-w-xs text-sm leading-snug text-white/80 [text-shadow:0_1px_8px_#000] transition-opacity duration-700 sm:max-w-none ${
-            touched || reduceMotion ? 'opacity-0' : 'opacity-100'
+            showHelp ? 'opacity-100' : 'opacity-0'
           }`}
         >
           Así se conectan las neuronas, y así aprende la IA. Mantené apretado y arrastrá, o tocá dos veces seguidas.

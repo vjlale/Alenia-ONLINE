@@ -380,7 +380,7 @@
 }
 
 
-/* Señal de «tocá acá» sobre la red neuronal del Inicio */
+/* Señal de «mantené apretado» sobre la red neuronal del Inicio: la mano baja y se queda apretando */
 .touch-hint__ring {
   animation: touch-hint-ring 2.6s ease-out infinite;
 }
@@ -399,8 +399,8 @@
 }
 
 @keyframes touch-hint-hand {
-  0%, 30%, 100% { transform: scale(1); }
-  15% { transform: scale(0.86); }
+  0%, 100% { transform: scale(1); }
+  14%, 82% { transform: scale(0.82); }
 }
 
 @media (prefers-reduced-motion: reduce) {

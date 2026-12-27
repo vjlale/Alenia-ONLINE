@@ -4,26 +4,47 @@ const CONTROLS = 'button, a';
 // Cuánto hay que apoyar el dedo para tomar la red. Un deslizamiento rápido mueve la página.
 const HOLD_MS = 160;
 const MOVE_TOLERANCE = 8;
+// Con un segundo apretado ya se ve la figura: la persona entendió el gesto.
+const LEARN_MS = 1000;
 
 /**
  * Conecta el mouse y el dedo con la red neuronal.
- * - Mouse: moverlo empuja las neuronas; mantener apretado las atrae y, de a poco, arman formas simples.
+ * - Mouse: moverlo empuja las neuronas; mantener apretado las une de a poco en una figura 3D, y arrastrar suma más.
  * - Doble clic o doble toque: explosión que aleja las neuronas cercanas (la detecta la red).
  * - Dedo: tocar enciende la red; apoyar y arrastrar (o deslizar de costado) la lleva.
  *   Deslizar rápido hacia arriba o abajo mueve la página, para no dejar a nadie atrapado.
+ *
+ * `onHold(true)` avisa que apretaron la red y `onHold(false)` que la soltaron, o que fue un toque corto.
+ * `onLearn` avisa que la mantuvieron apretada lo suficiente para ver la figura.
  */
-export function useNeuralPointer(areaRef, networkRef, onInteract) {
+export function useNeuralPointer(areaRef, networkRef, { onHold, onLearn }) {
   useEffect(() => {
     const area = areaRef.current;
     if (!area) return undefined;
 
     let touch = null;
     let mouseDown = false;
+    let pressedAt = 0;
+    let held = false;
 
     const onControl = (e) => e.target instanceof Element && e.target.closest(CONTROLS) !== null;
     const moveTo = ({ clientX, clientY }, isTouch) => {
       const rect = area.getBoundingClientRect();
       networkRef.current?.movePointer(clientX - rect.left, clientY - rect.top, isTouch);
+    };
+
+    const press = () => {
+      pressedAt = performance.now();
+      networkRef.current?.press();
+    };
+    const hold = () => {
+      held = true;
+      onHold(true);
+    };
+    const letGo = () => {
+      held = false;
+      if (performance.now() - pressedAt > LEARN_MS) onLearn();
+      onHold(false);
     };
 
     const isMouse = (e) => e.pointerType !== 'touch';
@@ -32,23 +53,27 @@ export function useNeuralPointer(areaRef, networkRef, onInteract) {
       if (!isMouse(e) || e.button !== 0 || onControl(e)) return;
       mouseDown = true;
       moveTo(e, false);
-      networkRef.current?.press();
-      onInteract();
+      press();
+      hold();
     };
     const handlePointerUp = (e) => {
       if (!isMouse(e) || !mouseDown) return;
       mouseDown = false;
       networkRef.current?.release();
+      letGo();
     };
     const handlePointerLeave = (e) => {
       if (!isMouse(e)) return;
-      mouseDown = false;
       networkRef.current?.leave();
+      if (mouseDown) letGo();
+      mouseDown = false;
     };
 
     const dropTouch = () => {
-      if (touch) networkRef.current?.cancel();
+      if (!touch) return;
       touch = null;
+      networkRef.current?.cancel();
+      if (held) letGo();
     };
     const handleTouchStart = (e) => {
       if (onControl(e)) return;
@@ -57,9 +82,12 @@ export function useNeuralPointer(areaRef, networkRef, onInteract) {
         return;
       }
       const [finger] = e.touches;
-      touch = { x: finger.clientX, y: finger.clientY, since: e.timeStamp, captured: false };
+      const started = { x: finger.clientX, y: finger.clientY, since: e.timeStamp, captured: false };
+      touch = started;
+      // Se espera un momento: si el dedo solo pasa para mover la página, la señal no parpadea.
+      setTimeout(() => touch === started && hold(), HOLD_MS);
       moveTo(finger, true);
-      networkRef.current?.press();
+      press();
     };
     const handleTouchMove = (e) => {
       if (!touch) return;
@@ -70,7 +98,7 @@ export function useNeuralPointer(areaRef, networkRef, onInteract) {
         const held = e.timeStamp - touch.since > HOLD_MS;
         if (held || (dx > dy && dx > MOVE_TOLERANCE)) {
           touch.captured = true;
-          onInteract();
+          hold();
         } else if (dy > MOVE_TOLERANCE) {
           dropTouch();
           return;
@@ -90,7 +118,7 @@ export function useNeuralPointer(areaRef, networkRef, onInteract) {
       if (!touch) return;
       touch = null;
       networkRef.current?.leave();
-      onInteract();
+      letGo();
     };
     const preventMenu = (e) => !onControl(e) && e.preventDefault();
 
@@ -114,5 +142,5 @@ export function useNeuralPointer(areaRef, networkRef, onInteract) {
       area.removeEventListener('touchcancel', dropTouch);
       area.removeEventListener('contextmenu', preventMenu);
     };
-  }, [areaRef, networkRef, onInteract]);
+  }, [areaRef, networkRef, onHold, onLearn]);
 }
